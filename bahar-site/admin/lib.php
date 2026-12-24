@@ -36,6 +36,12 @@ const BIO_SECTIONS = ['education' => ['تحصیلات و تدریس', 'Education
                       'awards' => ['جوایز', 'Selected awards', 'جوایز منتخب'],
                       'collections' => ['مجموعه‌ها / نمایشگاه‌ها', 'Public collections', 'مجموعه‌های عمومی']];
 
+/** Home slideshow options. */
+const SLIDE_RATIOS = ['full' => 'تمام صفحه (هر اندازه‌ای که صفحه دارد)', '3:2' => '۳:۲ (افقی، مثل عکس دوربین)', '16:9' => '۱۶:۹ (افقی پهن)',
+                      '4:3' => '۴:۳ (افقی)', '1:1' => '۱:۱ (مربع)', '4:5' => '۴:۵ (عمودی، مثل اینستاگرام)', '2:3' => '۲:۳ (عمودی)'];
+const SLIDE_FITS = ['contain' => 'کامل — کل عکس دیده شود، بدون برش', 'cover' => 'پرکردن قاب — قاب پر شود، لبه‌ها بریده می‌شوند'];
+const SLIDE_FOCUS = ['' => 'وسط', 'top' => 'بالا', 'bottom' => 'پایین', 'left' => 'چپ', 'right' => 'راست'];
+
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Asia/Tehran');
 
@@ -233,7 +239,9 @@ function normalize(array $d): array
         $pid = (int)($sl['photo']['id'] ?? 0);
         if (isset($byId[$pid])) {
             $slides[] = ['series_slug' => $byId[$pid]['series']['slug'], 'series_title' => $byId[$pid]['series']['title'],
-                         'year' => $byId[$pid]['series']['year'], 'photo' => $byId[$pid]['photo']];
+                         'year' => $byId[$pid]['series']['year'], 'photo' => $byId[$pid]['photo'],
+                         'fit' => in_array($sl['fit'] ?? null, ['cover', 'contain'], true) ? $sl['fit'] : null,
+                         'focus' => in_array($sl['focus'] ?? null, ['top', 'bottom', 'left', 'right'], true) ? $sl['focus'] : null];
         }
     }
     $d['home'] = $slides;

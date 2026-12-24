@@ -606,12 +606,35 @@ function page_photo_edit(bool $isPost): void
         . '<button class="btn">ذخیره</button></form>');
 }
 
+function select_html(string $name, array $opts, string $cur, string $class = ''): string
+{
+    $h = '<select name="' . e($name) . '"' . ($class ? ' class="' . e($class) . '"' : '') . '>';
+    foreach ($opts as $k => $label) {
+        $h .= '<option value="' . e((string)$k) . '"' . ((string)$k === $cur ? ' selected' : '') . '>' . e($label) . '</option>';
+    }
+    return $h . '</select>';
+}
+
 function page_slides(bool $isPost): void
 {
     $d = load_site();
     if ($isPost) {
-        $k = (int)post('k');
         $act = post('do');
+        if ($act === 'settings') {
+            $ratio = post('ratio');
+            $fit = post('fit');
+            $d['site']['slideshow'] = ['ratio' => array_key_exists($ratio, SLIDE_RATIOS) ? $ratio : 'full', 'fit' => array_key_exists($fit, SLIDE_FITS) ? $fit : 'contain'];
+            foreach ($d['home'] as $k => &$sl) {
+                $f = (string)($_POST['slide_fit'][$k] ?? '');
+                $c = (string)($_POST['slide_focus'][$k] ?? '');
+                $sl['fit'] = array_key_exists($f, SLIDE_FITS) ? $f : null;
+                $sl['focus'] = array_key_exists($c, SLIDE_FOCUS) && $c !== '' ? $c : null;
+            }
+            unset($sl);
+            save_site($d);
+            redirect(url('slides'), 'تنظیمات اسلایدشو ذخیره شد.');
+        }
+        $k = (int)post('k');
         if (isset($d['home'][$k])) {
             if ($act === 'remove') {
                 array_splice($d['home'], $k, 1);
@@ -624,16 +647,38 @@ function page_slides(bool $isPost): void
         }
         redirect(url('slides'));
     }
-    $html = '<h1>اسلایدشوی صفحهٔ اول</h1><p class="muted">برای اضافه کردن عکس به اسلایدشو، در صفحهٔ عکس‌های یک مجموعه دکمهٔ «+ اسلاید» را بزنید.'
-        . ' اگر اسلایدشو خالی باشد، اولین عکس هر مجموعه نمایش داده می‌شود.</p><div class="list">';
+    $cfg = $d['site']['slideshow'] ?? [];
+    $defFit = ($cfg['fit'] ?? 'contain') === 'cover' ? 'cover' : 'contain';
+    $html = '<h1>اسلایدشوی صفحهٔ اول</h1>'
+        . '<form method="post" action="' . e(url('slides')) . '" id="slideform">' . csrf_field() . '<input type="hidden" name="do" value="settings">'
+        . '<div class="note"><div class="pair">'
+        . '<div class="field"><label class="lbl">نسبت قاب اسلایدشو</label>' . select_html('ratio', SLIDE_RATIOS, (string)($cfg['ratio'] ?? 'full'))
+        . '<div class="help">قاب در وسط صفحه با این نسبت نمایش داده می‌شود.</div></div>'
+        . '<div class="field"><label class="lbl">نحوهٔ نمایش عکس‌ها (پیش‌فرض)</label>' . select_html('fit', SLIDE_FITS, $defFit)
+        . '<div class="help">اگر عکس‌ها نصفه دیده می‌شوند، «کامل» را انتخاب کنید.</div></div>'
+        . '</div></div>'
+        . '<p class="muted">برای اضافه کردن عکس به اسلایدشو، در صفحهٔ عکس‌های یک مجموعه دکمهٔ «+ اسلاید» را بزنید. اگر اسلایدشو خالی باشد، اولین عکس هر مجموعه نمایش داده می‌شود. '
+        . 'برای هر اسلاید می‌توانید نحوهٔ نمایش جداگانه بگذارید؛ «نقطهٔ تمرکز» مشخص می‌کند در حالت «پرکردن قاب» کدام قسمت عکس حتماً دیده شود.</p><div class="list">';
+    $fitOpts = ['' => 'مثل پیش‌فرض'] + ['contain' => 'کامل', 'cover' => 'پرکردن قاب'];
     foreach ($d['home'] as $k => $sl) {
         $html .= '<div class="row"><div class="thumb">' . thumb($sl['photo']) . '</div><div class="grow"><b>' . fa_digits((string)($k + 1)) . '.</b> '
-            . e(pair_text($sl['series_title'] ?? null, 'fa')) . ' · ' . e(pair_text($sl['photo']['plate'] ?? null, 'fa')) . '</div><div class="actions">'
-            . ($k > 0 ? post_button(url('slides'), '↑', ['k' => $k, 'do' => 'up']) : '')
-            . ($k < count($d['home']) - 1 ? post_button(url('slides'), '↓', ['k' => $k, 'do' => 'down']) : '')
-            . post_button(url('slides'), 'برداشتن', ['k' => $k, 'do' => 'remove'], 'btn danger small') . '</div></div>';
+            . e(pair_text($sl['series_title'] ?? null, 'fa')) . ' · ' . e(pair_text($sl['photo']['plate'] ?? null, 'fa'))
+            . '<div class="slide-opts"><label>نمایش ' . select_html('slide_fit[' . $k . ']', $fitOpts, (string)($sl['fit'] ?? '')) . '</label>'
+            . '<label>نقطهٔ تمرکز ' . select_html('slide_focus[' . $k . ']', SLIDE_FOCUS, (string)($sl['focus'] ?? '')) . '</label></div></div><div class="actions">'
+            . ($k > 0 ? '<button class="btn ghost small" form="mv' . $k . 'u">↑</button>' : '')
+            . ($k < count($d['home']) - 1 ? '<button class="btn ghost small" form="mv' . $k . 'd">↓</button>' : '')
+            . '<button class="btn danger small" form="rm' . $k . '">برداشتن</button></div></div>';
     }
-    page('اسلایدشو', $html . '</div>');
+    $html .= '</div><button class="btn">ذخیرهٔ تنظیمات اسلایدشو</button></form>';
+    // Move/remove buttons post separate small forms (forms cannot nest).
+    foreach ($d['home'] as $k => $sl) {
+        foreach (['u' => 'up', 'd' => 'down', 'rm' => 'remove'] as $id => $act) {
+            $fid = $id === 'rm' ? 'rm' . $k : 'mv' . $k . $id;
+            $html .= '<form method="post" action="' . e(url('slides')) . '" id="' . $fid . '" hidden' . ($act === 'remove' ? ' data-confirm="این عکس از اسلایدشو برداشته شود؟"' : '') . '>'
+                . csrf_field() . '<input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="do" value="' . $act . '"></form>';
+        }
+    }
+    page('اسلایدشو', $html);
 }
 
 // ------------------------------------------------------------------ articles

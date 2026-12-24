@@ -88,12 +88,16 @@
     <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
       <div style="position:absolute; inset: 0 {{ r.pad }} 6px; overflow:hidden; background: {{ c.void }};">
         <h1 class="sr-only">{{ t.name }}</h1>
+        <div style="position:absolute; inset:0; container-type:size; display:flex; align-items:center; justify-content:center;">
+        <div style="position:relative; width: {{ heroW }}; height: {{ heroH }}; overflow:hidden;">
         <sc-for list="{{ heroes }}" as="h" hint-placeholder-count="7">
           <div onClick="{{ h.click }}" role="img" aria-label="{{ h.alt }}" aria-hidden="{{ h.hidden }}" style="position:absolute; inset:0; cursor: pointer; background: {{ h.bg }}; opacity: {{ h.op }}; transition: opacity 1500ms cubic-bezier(0.4,0,0.2,1);">
-            <div style="position:absolute; inset:0; box-shadow: inset 0 0 160px rgba(0,0,0,0.3);"></div>
-            <div style="position:absolute; inset-inline-start:24px; bottom:20px; color:#f2e7cf; font-family: {{ f.disp }}; font-style: {{ f.dispStyle }}; font-weight: {{ f.dispWeight }}; font-size:17px; text-shadow: 0 1px 8px rgba(0,0,0,0.55); opacity: {{ h.capOp }}; transition: opacity 900ms ease;">{{ h.caption }}</div>
+            <div style="position:absolute; inset:0; box-shadow: inset 0 0 160px rgba(0,0,0,0.3); opacity: {{ h.vig }};"></div>
+            <div style="position:absolute; inset-inline-start:{{ h.capX }}; bottom:{{ h.capY }}; color:#f2e7cf; font-family: {{ f.disp }}; font-style: {{ f.dispStyle }}; font-weight: {{ f.dispWeight }}; font-size:17px; text-shadow: 0 1px 8px rgba(0,0,0,0.55); background: {{ h.capBg }}; padding: {{ h.capPad }}; opacity: {{ h.capOp }}; transition: opacity 900ms ease;">{{ h.caption }}</div>
           </div>
         </sc-for>
+        </div>
+        </div>
       </div>
     </sc-if>
 
@@ -854,7 +858,14 @@ class Component extends DCLogic {
     return v[this.lang()] || v.en || v.fa || '';
   }
 
-  img(url, fit) { return 'url("' + String(url).replace(/["\\\n]/g, '') + '") center / ' + fit + ' no-repeat'; }
+  img(url, fit, pos) { return 'url("' + String(url).replace(/["\\\n]/g, '') + '") ' + (pos || 'center') + ' / ' + fit + ' no-repeat'; }
+
+  /** Home slideshow settings (admin → اسلایدشو): frame ratio and default fit. Default shows whole photos. */
+  slideCfg() {
+    const c = (this.state.data && this.state.data.site && this.state.data.site.slideshow) || {};
+    const ratios = { full: 0, '16:9': 16 / 9, '3:2': 3 / 2, '4:3': 4 / 3, '1:1': 1, '4:5': 4 / 5, '2:3': 2 / 3 };
+    return { ratio: ratios[c.ratio] || 0, fit: c.fit === 'cover' ? 'cover' : 'contain' };
+  }
 
   seriesList() { return (this.state.data && this.state.data.series) || []; }
   seriesBySlug(slug) { return this.seriesList().find(x => x.slug === slug) || null; }
@@ -891,14 +902,19 @@ class Component extends DCLogic {
     const d = this.state.data;
     if (!d) return [];
     const src = (d.home && d.home.length)
-      ? d.home.map(sl => ({ sid: sl.series_slug, idx: sl.photo ? sl.photo.index : 0 }))
+      ? d.home.map(sl => ({ sid: sl.series_slug, idx: sl.photo ? sl.photo.index : 0, fit: sl.fit, focus: sl.focus }))
       : this.seriesList().map(s => ({ sid: s.slug, idx: 0 }));
+    const cfg = this.slideCfg();
+    const FOCUS = { top: 'center top', bottom: 'center bottom', left: 'left center', right: 'right center' };
     return src.map(sl => {
       const s = this.seriesBySlug(sl.sid);
       const ph = this.photos(sl.sid);
       if (!s || !ph.length) return null;
       const p = ph[sl.idx] || ph[0];
-      return { sid: sl.sid, year: s.year, bg: p.big, alt: p.alt, title: this.pick(s.title) };
+      const raw = (s.photos || [])[ph.indexOf(p)];
+      const fit = sl.fit === 'cover' || sl.fit === 'contain' ? sl.fit : cfg.fit;
+      const bg = raw && raw.image_url ? this.img(raw.image_url, fit, FOCUS[sl.focus]) : p.big;
+      return { sid: sl.sid, year: s.year, bg, fit, alt: p.alt, title: this.pick(s.title) };
     }).filter(Boolean);
   }
 
@@ -1169,6 +1185,9 @@ class Component extends DCLogic {
       const near = i === cur0 || i === (cur0 + 1) % nSl;
       return {
         bg: near ? sl.bg : 'transparent', op: i === cur0 ? 1 : 0, capOp: i === cur0 ? 1 : 0, hidden: i === cur0 ? undefined : 'true',
+        vig: sl.fit === 'cover' ? 1 : 0,
+        capBg: sl.fit === 'cover' ? 'transparent' : 'rgba(20,16,12,0.55)', capPad: sl.fit === 'cover' ? '0' : '5px 12px',
+        capX: sl.fit === 'cover' ? '24px' : '14px', capY: sl.fit === 'cover' ? '20px' : '14px',
         alt: sl.alt,
         caption: (fa ? 'از مجموعهٔ ' : 'from ') + sl.title + (fa ? '، ' : ', ') + this.fmt(sl.year),
         click: () => this.setState(x => ({ slide: (x.slide + 1) % nSl, playing: false }))
@@ -1465,7 +1484,10 @@ class Component extends DCLogic {
       portraitCaption: bio.portrait_url ? tx.portrait_caption : '',
       bioHead: this.pick(bio.headline), bioBody: this.pick(bio.body), bioDownloads,
       sendLabel: s.sending ? '…' : t.send, sendOpacity: s.sending ? 0.5 : 1, sending: s.sending,
-      heroes, ticks, slideCounter: slides.length ? this.fmt(String(cur0 + 1).padStart(2, '0')) + ' / ' + this.fmt(String(nSl).padStart(2, '0')) : '',
+      heroes, ticks,
+      heroW: this.slideCfg().ratio ? 'min(100cqw, calc(100cqh * ' + this.slideCfg().ratio + '))' : '100%',
+      heroH: this.slideCfg().ratio ? 'min(100cqh, calc(100cqw / ' + this.slideCfg().ratio + '))' : '100%',
+      slideCounter: slides.length ? this.fmt(String(cur0 + 1).padStart(2, '0')) + ' / ' + this.fmt(String(nSl).padStart(2, '0')) : '',
       playLabel: s.playing ? (fa ? '⏸ توقف' : '⏸ pause') : (fa ? '▶ پخش' : '▶ play'),
       togglePlay: () => this.setState(x => ({ playing: !x.playing })),
       setEn: () => this.setLang('en'),
