@@ -10,13 +10,30 @@ header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
+// PHP fatal errors (e.g. out of memory on a huge photo) are not exceptions: still show a readable page.
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    if (!$err || !in_array($err['type'], [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR], true)) {
+        return;
+    }
+    error_log('[bahar-admin] fatal: ' . $err['message']);
+    $msg = str_contains($err['message'], 'memory') ? 'حافظهٔ هاست برای پردازش این عکس کافی نبود. عکس را کوچک‌تر کنید (مثلاً عرض ۲۵۰۰ پیکسل) و دوباره آپلود کنید.'
+        : (str_contains($err['message'], 'Maximum execution time') ? 'پردازش بیش از حد طول کشید. تعداد کمتری عکس را با هم آپلود کنید.' : 'خطای سرور: ' . $err['message']);
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: text/html; charset=utf-8');
+    }
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body><main class="main solo">'
+        . '<h1>ذخیره نشد</h1><div class="flash error">' . htmlspecialchars($msg) . '</div><p><a href="javascript:history.back()">بازگشت</a> · <a href="?r=health">وضعیت هاست</a></p></main></body></html>';
+});
+
 try {
     ensure_private();
     route();
 } catch (Throwable $ex) {
     error_log('[bahar-admin] ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
-    $msg = $ex instanceof RuntimeException ? $ex->getMessage() : 'خطای غیرمنتظره. جزئیات در لاگ خطای هاست ثبت شد.';
-    page('خطا', '<h1>مشکلی پیش آمد</h1><div class="flash error">' . e($msg) . '</div><p><a href="?">بازگشت به داشبورد</a></p>');
+    $msg = $ex instanceof RuntimeException ? $ex->getMessage() : 'خطای غیرمنتظره: ' . $ex->getMessage();
+    page('خطا', '<h1>مشکلی پیش آمد</h1><div class="flash error">' . e($msg) . '</div><p><a href="?">بازگشت به داشبورد</a> · <a href="?r=health">وضعیت هاست</a></p>');
 }
 
 // ===========================================================================
@@ -51,7 +68,7 @@ function page(string $title, string $body, bool $nav = true): void
         ['dashboard', 'داشبورد'], ['site', 'متن‌های سایت'], ['series', 'مجموعه‌ها و عکس‌ها'], ['slides', 'اسلایدشوی صفحهٔ اول'],
         ['articles', 'نوشته‌ها'], ['bio', 'تحصیلات و سوابق'], ['news', 'رویدادها'],
         ['messages', 'پیام‌ها' . ($unread ? ' <span class="badge">' . fa_digits((string)$unread) . '</span>' : '')],
-        ['backups', 'نسخه‌های پشتیبان'], ['password', 'تغییر رمز'],
+        ['backups', 'نسخه‌های پشتیبان'], ['health', 'وضعیت هاست'], ['password', 'تغییر رمز'],
     ];
     $cur = (string)($_GET['r'] ?? 'dashboard');
     $navHtml = '';
@@ -131,7 +148,7 @@ function route(): void
         // An upload bigger than post_max_size arrives with an empty body (and no CSRF token): say so.
         if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
             redirect(url($r, array_intersect_key($_GET, ['slug' => 1, 'id' => 1])),
-                'حجم فایل‌هایی که با هم فرستادید از سقف هاست (' . ini_get('post_max_size') . ') بیشتر است. تعداد کمتری عکس را با هم آپلود کنید.', 'error');
+                'ذخیره نشد: حجم عکس(هایی) که فرستادید از سقف هاست (' . ini_get('post_max_size') . ') بیشتر است. عکس کوچک‌تر یا تعداد کمتری عکس را با هم بفرستید؛ یا در cPanel ← Select PHP Version ← Options مقدار post_max_size را 64M کنید.', 'error');
         }
         check_csrf();
     }
@@ -156,6 +173,7 @@ function route(): void
         'messages'     => page_messages($isPost),
         'backups'      => page_backups($isPost),
         'password'     => page_password($isPost),
+        'health'       => page_health(),
         default        => page('پیدا نشد', '<h1>این صفحه پیدا نشد</h1>'),
     };
 }
@@ -266,7 +284,11 @@ function page_dashboard(): void
         ['مجموعه', count($d['series']), url('series')], ['عکس', $photos, url('series')], ['اسلاید', count($d['home']), url('slides')],
         ['نوشته', count($d['articles']), url('articles')], ['پیام تازه', $unread, url('messages')],
     ];
-    $html = '<h1>داشبورد</h1><div class="cards">';
+    $html = '<h1>داشبورد</h1>';
+    foreach (host_problems() as $prob) {
+        $html .= '<div class="flash error">' . e($prob) . '</div>';
+    }
+    $html .= '<div class="cards">';
     foreach ($cards as [$label, $n, $href]) {
         $html .= '<a class="card" href="' . e($href) . '"><b>' . fa_digits((string)$n) . '</b><span>' . e($label) . '</span></a>';
     }
@@ -314,15 +336,20 @@ function page_site(bool $isPost): void
         $blocks[$si]['body'] = post_pair('studio');
         $blocks[$ri]['body'] = post_pair('representation');
         $d['contact']['blocks'] = $blocks;
+        $photoError = '';
         $files = files_list($_FILES['portrait'] ?? null);
         if ($files) {
-            $img = store_upload($files[0], 'portrait');
-            delete_image($d['bio']['portrait_url'] ?? null);
-            delete_image(preg_replace('/\.jpg$/', '-thumb.jpg', (string)($d['bio']['portrait_url'] ?? '')));
-            $d['bio']['portrait_url'] = $img['image_url'];
+            try {
+                $img = store_upload($files[0], 'portrait');
+                delete_image($d['bio']['portrait_url'] ?? null);
+                delete_image(preg_replace('/\.jpg$/', '-thumb.jpg', (string)($d['bio']['portrait_url'] ?? '')));
+                $d['bio']['portrait_url'] = $img['image_url'];
+            } catch (RuntimeException $ex) {
+                $photoError = $ex->getMessage();
+            }
         }
         save_site($d);
-        redirect(url('site'), 'متن‌های سایت ذخیره شد.');
+        redirect(url('site'), $photoError ? 'متن‌ها ذخیره شد، ولی پرتره عوض نشد: ' . $photoError : 'متن‌های سایت ذخیره شد.' . ($files ? ' پرتره هم عوض شد.' : ''), $photoError ? 'error' : 'ok');
     }
 
     $t = $d['site']['texts'];
@@ -863,4 +890,36 @@ function page_backups(bool $isPost): void
             . post_button(url('backups'), 'برگرداندن', ['file' => $name, 'do' => 'restore'], 'btn ghost small', 'محتوای سایت به این نسخه برگردد؟') . '</div></div>';
     }
     page('نسخه‌های پشتیبان', $html . '</div>');
+}
+
+// ------------------------------------------------------------------ host status
+
+function page_health(): void
+{
+    $yes = '<span class="tag">درست</span>';
+    $rows = [];
+    foreach (['data/bootstrap.json' => DATA_FILE, 'data/articles' => ARTICLE_DIR, 'images' => IMAGE_DIR, 'admin/_private' => PRIVATE_DIR] as $label => $path) {
+        $ok = file_exists($path) && is_writable($path);
+        $rows[] = ['اجازهٔ نوشتن در ' . $label, $ok ? $yes : '<b class="bad">ندارد</b> (دسترسی: ' . e(file_exists($path) ? substr(sprintf('%o', fileperms($path)), -3) : 'وجود ندارد') . ')'];
+    }
+    $rows[] = ['نسخهٔ PHP', e(PHP_VERSION)];
+    $rows[] = ['افزونهٔ GD (پردازش عکس)', function_exists('imagecreatefromjpeg') ? $yes : '<b class="bad">فعال نیست</b>'];
+    $rows[] = ['پشتیبانی WebP', function_exists('imagecreatefromwebp') ? $yes : 'ندارد (فقط JPEG و PNG)'];
+    $rows[] = ['سقف حجم هر فایل (upload_max_filesize)', e((string)ini_get('upload_max_filesize'))];
+    $rows[] = ['سقف حجم کل فرم (post_max_size)', e((string)ini_get('post_max_size'))];
+    $rows[] = ['حافظه (memory_limit)', e((string)ini_get('memory_limit'))];
+    @ini_set('memory_limit', '512M');
+    $rows[] = ['امکان افزایش حافظه برای عکس', memory_bytes() >= 512 << 20 ? $yes : '<b class="bad">ندارد</b> — عکس‌های خیلی بزرگ را قبل از آپلود کوچک کنید'];
+    $rows[] = ['تابع ارسال ایمیل (mail)', function_exists('mail') ? $yes : '<b class="bad">غیرفعال</b>'];
+    $html = '<h1>وضعیت هاست</h1>';
+    $probs = host_problems();
+    $html .= $probs ? '' : '<div class="flash">همه‌چیز برای ذخیره و آپلود آماده است.</div>';
+    foreach ($probs as $prob) {
+        $html .= '<div class="flash error">' . e($prob) . '</div>';
+    }
+    $html .= '<table class="rows status">';
+    foreach ($rows as [$k, $v]) {
+        $html .= '<tr><td>' . e($k) . '</td><td dir="auto">' . $v . '</td></tr>';
+    }
+    page('وضعیت هاست', $html . '</table><p class="muted">اگر پنل چیزی را ذخیره نمی‌کند، از این صفحه عکس بگیرید و بفرستید.</p>');
 }

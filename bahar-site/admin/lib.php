@@ -359,7 +359,7 @@ function store_upload(array $file, string $prefix): array
 {
     $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
-        throw new RuntimeException('حجم فایل از حد مجاز هاست بیشتر است.');
+        throw new RuntimeException('حجم این عکس از سقف آپلود هاست (' . ini_get('upload_max_filesize') . ') بیشتر است. عکس را کوچک‌تر کنید، یا در cPanel ← Select PHP Version ← Options مقدار upload_max_filesize را 32M کنید.');
     }
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         throw new RuntimeException('آپلود انجام نشد (کد ' . (int)$err . ').');
@@ -371,6 +371,19 @@ function store_upload(array $file, string $prefix): array
         throw new RuntimeException('افزونهٔ GD روی هاست فعال نیست (cPanel ← Select PHP Version ← Extensions ← gd).');
     }
     $mime = (string)(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    // A decoded photo takes ~4 bytes per pixel (a 12-megapixel phone photo ≈ 50 MB), and the host's
+    // memory_limit is often 128 MB. Raise it for this request and refuse cleanly if that isn't possible.
+    $size = @getimagesize($file['tmp_name']);
+    if ($size) {
+        $need = (int)($size[0] * $size[1] * 4 * 1.7) + 48 * 1048576;
+        if (memory_bytes() < $need) {
+            @ini_set('memory_limit', (string)max(512 * 1048576, $need + 64 * 1048576));
+        }
+        if (memory_bytes() < $need) {
+            throw new RuntimeException('این عکس برای حافظهٔ هاست خیلی بزرگ است (' . fa_digits((string)$size[0]) . '×' . fa_digits((string)$size[1])
+                . ' پیکسل). عکس را قبل از آپلود کوچک‌تر کنید (مثلاً عرض ۲۵۰۰ پیکسل) یا از هاست بخواهید memory_limit را ۲۵۶M یا بیشتر کنند.');
+        }
+    }
     $src = match ($mime) {
         'image/jpeg' => @imagecreatefromjpeg($file['tmp_name']),
         'image/png'  => @imagecreatefrompng($file['tmp_name']),
@@ -380,21 +393,24 @@ function store_upload(array $file, string $prefix): array
     if (!$src) {
         throw new RuntimeException('فقط عکس JPEG، PNG یا WebP قبول می‌شود.');
     }
-    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
-        $o = (int)(@exif_read_data($file['tmp_name'])['Orientation'] ?? 1);
-        $angle = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
-        if ($angle && ($r = imagerotate($src, $angle, 0))) {
-            $src = $r;
-        }
+    // Shrink first (frees the full-size bitmap), then rotate and flatten the smaller copy: far less memory.
+    $o = ($mime === 'image/jpeg' && function_exists('exif_read_data')) ? (int)(@exif_read_data($file['tmp_name'])['Orientation'] ?? 1) : 1;
+    $angle = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+    $limit = $angle === 90 || $angle === -90 ? (int)round(LARGE_WIDTH * imagesx($src) / max(1, imagesy($src))) : LARGE_WIDTH;
+    $large = fit_width($src, min($limit, LARGE_WIDTH * 2));
+    unset($src);
+    if ($angle && ($r = imagerotate($large, $angle, 0))) {
+        $large = $r;
     }
-    // Flatten transparency onto white so PNGs look right as JPEG.
-    $w = imagesx($src);
-    $h = imagesy($src);
-    $flat = imagecreatetruecolor($w, $h);
-    imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
-    imagecopy($flat, $src, 0, 0, 0, 0, $w, $h);
-
-    $large = fit_width($flat, LARGE_WIDTH);
+    $large = fit_width($large, LARGE_WIDTH);
+    if ($mime !== 'image/jpeg') {
+        // Flatten transparency onto white so PNG/WebP look right as JPEG.
+        $flat = imagecreatetruecolor(imagesx($large), imagesy($large));
+        imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+        imagecopy($flat, $large, 0, 0, 0, 0, imagesx($large), imagesy($large));
+        $large = $flat;
+        unset($flat);
+    }
     $thumb = fit_width($large, THUMB_WIDTH);
     $base = preg_replace('/[^a-z0-9-]/', '', strtolower($prefix)) . '-' . bin2hex(random_bytes(4));
     if (!is_dir(IMAGE_DIR)) {
@@ -405,6 +421,42 @@ function store_upload(array $file, string $prefix): array
     }
     return ['image_url' => 'images/' . $base . '.jpg', 'thumb_url' => 'images/' . $base . '-thumb.jpg',
             'width' => imagesx($large), 'height' => imagesy($large)];
+}
+
+/** An ini size such as "128M" in bytes; PHP_INT_MAX for unlimited. */
+function ini_bytes(string $key): int
+{
+    $v = trim((string)ini_get($key));
+    if ($v === '' || $v === '-1') {
+        return PHP_INT_MAX;
+    }
+    $n = (int)$v;
+    return match (strtolower(substr($v, -1))) { 'g' => $n << 30, 'm' => $n << 20, 'k' => $n << 10, default => $n };
+}
+
+function memory_bytes(): int
+{
+    return ini_bytes('memory_limit');
+}
+
+/** Problems with the host that stop the panel from saving; [] when all is well. */
+function host_problems(): array
+{
+    $p = [];
+    $paths = ['data/bootstrap.json' => DATA_FILE, 'data' => SITE_ROOT . '/data', 'data/articles' => ARTICLE_DIR, 'images' => IMAGE_DIR, 'admin/_private' => PRIVATE_DIR];
+    foreach ($paths as $label => $path) {
+        if (file_exists($path) && !is_writable($path)) {
+            $p[] = 'PHP اجازهٔ نوشتن در «' . $label . '» را ندارد. در File Manager روی آن راست‌کلیک ← Change Permissions: پوشه‌ها 755 و فایل‌ها 644.';
+        }
+    }
+    if (!function_exists('imagecreatefromjpeg')) {
+        $p[] = 'افزونهٔ GD روی هاست فعال نیست؛ آپلود عکس کار نمی‌کند (cPanel ← Select PHP Version ← Extensions ← gd).';
+    }
+    $up = (string)ini_get('upload_max_filesize');
+    if (ini_bytes('upload_max_filesize') < 8 << 20 || ini_bytes('post_max_size') < 8 << 20) {
+        $p[] = 'سقف حجم آپلود هاست ' . $up . ' (کل فرم: ' . ini_get('post_max_size') . ') است؛ عکس‌های بزرگ‌تر آپلود نمی‌شوند. در cPanel ← Select PHP Version ← Options مقدار upload_max_filesize را 32M و post_max_size را 64M کنید.';
+    }
+    return $p;
 }
 
 function fit_width(GdImage $img, int $max): GdImage

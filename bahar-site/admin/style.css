@@ -72,3 +72,5 @@ table.rows input.short { width: 110px; }
   table.rows tr { border-bottom: 1px solid #e4ddcd; padding: 6px 0; }
   table.rows input.short { width: 100%; }
 }
+.bad { color: #a3262a; }
+table.status td { padding: 8px 6px; border-bottom: 1px solid #e4ddcd; }
