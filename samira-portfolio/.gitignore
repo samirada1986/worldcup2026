@@ -43,3 +43,13 @@ next-env.d.ts
 
 # self-hosted CMS runtime (copied from node_modules at build)
 /public/admin/vendor/
+
+# PHP edition: build output and local test data
+/dist/
+/host/data/
+/host/seed/
+/host/media/
+/host/assets/site.css
+/host/assets/fonts/
+/host/admin/_private/*
+!/host/admin/_private/.htaccess

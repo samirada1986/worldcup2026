@@ -59,6 +59,27 @@ npm run dev
 
 ---
 
+## PHP edition for an ordinary web host (with its own admin panel)
+
+`npm run build:host` produces **`dist/samira-site-upload.zip`**: the same site, rendered by PHP, for any
+cPanel / DirectAdmin host (PHP 8.1+, extensions gd, fileinfo, mbstring). No Node.js and no database on the host.
+Extract it into `public_html`, open `/admin/` and choose a password. The step-by-step guide in Persian ships
+inside the zip as `README.fa.md` (source: `docs/host/README.fa.md`).
+
+- Source: `host/` (router `index.php`, views in `host/inc/views/`, admin in `host/admin/`, script `host/assets/site.js`).
+  The stylesheet is built by Tailwind from the same design tokens as the Next.js site (`host/tailwind.config.ts`).
+- Content: the build copies `src/content` into the zip as `seed/`. On the first visit the site copies `seed/` to `data/`,
+  and from then on the admin edits `data/`. A newer zip never contains `data/`, `media/u/` or `admin/_private/`,
+  so re-uploading it never overwrites edits.
+- Admin (Persian, RTL): projects (create, publish/draft, order by drag-and-drop, home-page project, layout,
+  bilingual texts, SEO), photographs (multi-upload, order, cover, per-photo layout hint, alt text, caption, note),
+  biography and page texts, portrait, CV, journal, "Now exhibiting" card, contact-form messages, backups with restore,
+  password. Uploads are re-encoded (EXIF/GPS removed), never cropped, stored at most 2400px wide plus a 640px copy.
+- The build refuses to produce a package if any file mentions unreleased work (same terms as `check-private.mjs`).
+- Preview locally: `npm run build:host && npm run serve:host`, then open http://localhost:8080 and http://localhost:8080/admin/.
+
+Once the host is live, edit content there; the Next.js/Decap admin edits the repository copy only.
+
 ## Deploying on Netlify
 
 1. Import the repository. If this project is in a sub-folder, set **Base directory** to `samira-portfolio`. Next.js is detected automatically (`netlify.toml`).
