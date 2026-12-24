@@ -23,7 +23,7 @@ register_shutdown_function(static function (): void {
         http_response_code(500);
         header('Content-Type: text/html; charset=utf-8');
     }
-    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body><main class="main solo">'
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css?v=' . PANEL_VERSION . '"></head><body><main class="main solo">'
         . '<h1>ذخیره نشد</h1><div class="flash error">' . htmlspecialchars($msg) . '</div><p><a href="javascript:history.back()">بازگشت</a> · <a href="?r=health">وضعیت هاست</a></p></main></body></html>';
 });
 
@@ -81,11 +81,13 @@ function page(string $title, string $body, bool $nav = true): void
     }
     echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . e($title) . ' — پنل مدیریت</title>'
-        . '<link rel="stylesheet" href="../fonts/fonts.css"><link rel="stylesheet" href="style.css"></head><body>'
+        . '<link rel="stylesheet" href="../fonts/fonts.css"><link rel="stylesheet" href="style.css?v=' . PANEL_VERSION . '"></head>'
+        . '<body data-max-file="' . min(ini_bytes('upload_max_filesize'), MAX_IMAGE_MB << 20) . '" data-max-post="' . ini_bytes('post_max_size')
+        . '" data-max-count="' . (int)ini_get('max_file_uploads') . '">'
         . ($navHtml ? '<aside class="side"><div class="brand">پنل سایت بهار</div><nav>' . $navHtml . '</nav></aside>' : '')
         . '<main class="' . ($navHtml ? 'main' : 'main solo') . '">'
         . ($flash ? '<div class="flash ' . e($flash[1]) . '">' . e($flash[0]) . '</div>' : '')
-        . $body . '</main><script src="admin.js"></script></body></html>';
+        . $body . '<footer class="ver">نسخهٔ پنل ' . e(fa_digits(PANEL_VERSION)) . '</footer></main><script src="admin.js?v=' . PANEL_VERSION . '"></script></body></html>';
 }
 
 /** Two inputs (Persian, English) for one bilingual field. */

@@ -24,6 +24,9 @@ const BACKUP_DIR  = PRIVATE_DIR . '/backups';
 // unreadable even on a server that ignores .htaccess. read_json()/write_json() add and strip this line.
 const PRIVATE_GUARD = "<?php http_response_code(404); exit; ?>\n";
 
+/** Shown in the panel and in admin/version.txt, to check which version is on the host. */
+const PANEL_VERSION = '1.3';
+
 const MAX_IMAGE_MB = 20;
 const LARGE_WIDTH  = 2400;
 const THUMB_WIDTH  = 480;
@@ -369,8 +372,18 @@ function store_upload(array $file, string $prefix): array
     if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
         throw new RuntimeException('حجم این عکس از سقف آپلود هاست (' . ini_get('upload_max_filesize') . ') بیشتر است. عکس را کوچک‌تر کنید، یا در cPanel ← Select PHP Version ← Options مقدار upload_max_filesize را 32M کنید.');
     }
-    if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
-        throw new RuntimeException('آپلود انجام نشد (کد ' . (int)$err . ').');
+    $why = [
+        UPLOAD_ERR_PARTIAL    => 'فایل نیمه‌کاره رسید (اینترنت قطع شد؟). دوباره امتحان کنید.',
+        UPLOAD_ERR_NO_FILE    => 'هیچ فایلی انتخاب نشده بود.',
+        UPLOAD_ERR_NO_TMP_DIR => 'پوشهٔ موقت آپلود روی هاست وجود ندارد؛ به پشتیبانی هاست بگویید «upload_tmp_dir تنظیم نیست».',
+        UPLOAD_ERR_CANT_WRITE => 'هاست نتوانست فایل را روی دیسک بنویسد (فضای هاست پر است؟).',
+        UPLOAD_ERR_EXTENSION  => 'یک افزونهٔ PHP روی هاست جلوی آپلود را گرفت؛ به پشتیبانی هاست اطلاع دهید.',
+    ];
+    if ($err !== UPLOAD_ERR_OK) {
+        throw new RuntimeException('آپلود «' . ($file['name'] ?? '') . '» انجام نشد: ' . ($why[$err] ?? 'کد خطای ' . (int)$err));
+    }
+    if (!is_uploaded_file($file['tmp_name'])) {
+        throw new RuntimeException('آپلود انجام نشد: فایل موقت پیدا نشد.');
     }
     if ($file['size'] > MAX_IMAGE_MB * 1048576) {
         throw new RuntimeException('حجم عکس بیشتر از ' . MAX_IMAGE_MB . ' مگابایت است.');

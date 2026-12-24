@@ -76,3 +76,11 @@ table.rows input.short { width: 110px; }
 table.status td { padding: 8px 6px; border-bottom: 1px solid #e4ddcd; }
 .slide-opts { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: #7a6f5f; }
 .slide-opts select { width: auto; padding: 3px 8px; font-size: 13px; margin-inline-start: 4px; }
+.pw { position: relative; }
+.pw input { padding-left: 74px; }
+.pw-toggle { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); background: #efe9dc; border: 1px solid #cfc6b4; border-radius: 4px; font: inherit; font-size: 12px; padding: 3px 10px; cursor: pointer; }
+.filelist { margin-top: 8px; font-size: 13px; }
+.filelist .okf { color: #1f5a2f; }
+.filelist .bad { color: #a3262a; font-weight: 600; }
+.ver { margin-top: 40px; font-size: 12px; color: #9a8f7d; }
+button[disabled] { opacity: .6; cursor: wait; }
