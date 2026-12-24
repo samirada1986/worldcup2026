@@ -821,7 +821,7 @@ class Component extends DCLogic {
     if (!this.isStatic()) return 'backend';
     const f = String(window.BAHAR_FORM || 'mailto');
     if (f === 'netlify') return 'netlify';
-    if (/^https:\/\//i.test(f)) return 'url';
+    if (/^https:\/\//i.test(f) || /^\.?\/[\w./-]+$/.test(f)) return 'url';   // form service, or ./contact.php on a PHP host
     return 'mailto';
   }
   /** Address for mailto mode: config.js BAHAR_CONTACT_EMAIL, else the first e-mail written in the contact blocks. */

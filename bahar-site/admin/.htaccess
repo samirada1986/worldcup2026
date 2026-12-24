@@ -1,0 +1,14 @@
+# Admin panel: no directory listings; private data is never served.
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^(lib\.php|\.user\.ini)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 403 ^.*/admin/_private(/|$)
+# Larger uploads (PHP as an Apache module). PHP-FPM / LiteSpeed read .user.ini instead.
+<IfModule mod_php.c>
+  php_value upload_max_filesize 32M
+  php_value post_max_size 64M
+  php_value max_file_uploads 40
+  php_value memory_limit 256M
+</IfModule>
