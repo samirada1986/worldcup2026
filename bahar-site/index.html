@@ -816,6 +816,23 @@ class Component extends DCLogic {
     clearTimeout(this._slowT);
   }
 
+  /** How the contact form sends: 'backend' (PHP API), 'netlify', 'url' (form service) or 'mailto' (default for static sites). */
+  formMode() {
+    if (!this.isStatic()) return 'backend';
+    const f = String(window.BAHAR_FORM || 'mailto');
+    if (f === 'netlify') return 'netlify';
+    if (/^https:\/\//i.test(f)) return 'url';
+    return 'mailto';
+  }
+  /** Address for mailto mode: config.js BAHAR_CONTACT_EMAIL, else the first e-mail written in the contact blocks. */
+  contactEmail() {
+    if (window.BAHAR_CONTACT_EMAIL) return String(window.BAHAR_CONTACT_EMAIL);
+    const d = this.state.data;
+    const text = d ? d.contact.blocks.map(b => [b.body && b.body.en, b.body && b.body.fa, typeof b.body === 'string' ? b.body : ''].join('\n')).join('\n') : '';
+    const m = text.match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/);
+    return m ? m[0] : '';
+  }
+
   /** Full text of an article, fetched when the reader opens it. */
   ensureBody(id) {
     const d = this.state.data;
@@ -902,11 +919,37 @@ class Component extends DCLogic {
     if (!s.data) { this.toast(fa ? 'اتصال برقرار نشد؛ دوباره تلاش کنید' : 'Connection problem — please try again'); return; }
     const keys = (s.data.contact.subjects || []).map(x => x.key);
     const subject = keys.includes(s.subject) ? s.subject : 'other';
+    const mode = this.formMode();
+    if (mode === 'mailto') {
+      // Any ordinary host: open the visitor's own e-mail app with the message filled in.
+      const to = this.contactEmail();
+      if (!to) { this.toast(fa ? 'آدرس ایمیل تماس تنظیم نشده است' : 'No contact e-mail address is set'); return; }
+      const subj = (s.data.contact.subjects || []).find(x => x.key === subject);
+      const subjLabel = subj ? this.pick(subj.label) : subject;
+      const body = [
+        (fa ? 'نام: ' : 'Name: ') + fm.name.trim(),
+        (fa ? 'ایمیل: ' : 'Email: ') + fm.email.trim(),
+        (fa ? 'موضوع: ' : 'Subject: ') + subjLabel,
+        '',
+        fm.msg.trim()
+      ].join('\n');
+      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subjLabel + ' — ' + fm.name.trim()) + '&body=' + encodeURIComponent(body);
+      this.setState({ sent: true, sentMail: true });
+      return;
+    }
     this.setState({ sending: true });
     try {
-      // Static site (Netlify): the message goes to Netlify Forms (form "contact" declared in index.html).
-      // With the PHP backend: to its /contact endpoint.
-      const res = this.isStatic()
+      // 'netlify': Netlify Forms (form "contact" declared in index.html).
+      // An https URL: a form service such as Formspree (JSON POST).
+      // Backend mode (BAHAR_STATIC = false): the PHP backend's /contact endpoint.
+      const fields = { name: fm.name.trim(), email: fm.email.trim(), subject: subject, message: fm.msg.trim(), lang: this.lang() };
+      const res = mode === 'url'
+        ? await fetch(String(window.BAHAR_FORM), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(Object.assign({ _gotcha: fm.website }, fields))
+          })
+        : mode === 'netlify'
         ? await fetch('/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -917,8 +960,8 @@ class Component extends DCLogic {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: fm.name.trim(), email: fm.email.trim(), subject: subject, message: fm.msg.trim(), lang: this.lang(), website: fm.website })
           });
-      if (this.isStatic() ? res.ok : res.status === 201) {
-        this.setState({ sent: true, sending: false, form: { name: '', email: '', msg: '', website: '' } });
+      if (mode === 'backend' ? res.status === 201 : res.ok) {
+        this.setState({ sent: true, sentMail: false, sending: false, form: { name: '', email: '', msg: '', website: '' } });
         return;
       }
       this.setState({ sending: false });
@@ -1087,6 +1130,10 @@ class Component extends DCLogic {
     const tx = {};
     ['portrait_caption', 'reply_note', 'privacy_note', 'prints_intro', 'prints_assurances', 'prints_footer', 'print_paper'].forEach(k => { tx[k] = this.pick(tx0[k]); });
     t.name = this.pick(site.name);
+    if (s.sentMail) {
+      t.sentTitle = fa ? 'برنامهٔ ایمیل باز شد' : 'Your e-mail app has opened';
+      t.sentBody = (fa ? 'پیام شما آماده است؛ آن را در برنامهٔ ایمیل خود ارسال کنید. اگر برنامه‌ای باز نشد، مستقیم به این آدرس بنویسید: ' : 'Your message is ready — please send it from your e-mail app. If nothing opened, write directly to: ') + this.contactEmail();
+    }
     const seriesAll = this.seriesList();
 
     const accent = this.props.accent ?? (dark ? '#c96a3f' : '#a04425');

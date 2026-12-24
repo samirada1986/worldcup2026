@@ -6,6 +6,14 @@
 window.BAHAR_STATIC = true;
 window.BAHAR_API_BASE = './data';
 
+// CONTACT FORM (static mode):
+//   'mailto'  — default, works on any host: opens the visitor's e-mail app with the message filled in,
+//               addressed to BAHAR_CONTACT_EMAIL (or, if empty, the first e-mail in the contact block).
+//   'netlify' — Netlify Forms (only when the site is hosted on Netlify).
+//   'https://formspree.io/f/xxxxxxx' — a form service: messages arrive by e-mail without opening an app.
+window.BAHAR_FORM = 'mailto';
+window.BAHAR_CONTACT_EMAIL = '';
+
 // BACKEND MODE (only if a PHP host with the bahar-backend is ever used):
 //   window.BAHAR_STATIC = false;
 //   window.BAHAR_API_BASE = '/backend/api/v1';                 // backend on the same domain
