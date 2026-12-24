@@ -56,7 +56,7 @@
 
   <!-- ===== HEADER ===== -->
   <header style="flex:0 0 auto; display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding: {{ r.headPad }}; z-index: 40;">
-    <a href="#/" style="font-family: {{ f.disp }}; font-style: {{ f.dispStyle }}; font-weight: {{ f.dispWeight }}; font-size: {{ r.nameSize }}; line-height:1; letter-spacing:0.002em; white-space:nowrap; cursor:pointer;">{{ t.name }}</a>
+    <a href="#/" style="font-family: {{ f.name }}; font-style: normal; font-weight: {{ f.nameWeight }}; font-size: {{ r.nameSize }}; line-height:1; letter-spacing: {{ f.nameTrack }}; white-space:nowrap; cursor:pointer;">{{ t.name }}</a>
 
     <nav aria-label="{{ t.mainNav }}" style="display:flex; align-items:baseline; gap: {{ f.navGap }}; flex-wrap:wrap; justify-content:flex-end;">
       <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
@@ -86,7 +86,7 @@
 
     <!-- ---------- HOME ---------- -->
     <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
-      <div style="position:absolute; inset: 0 {{ r.pad }} 6px; overflow:hidden; background: {{ c.void }};">
+      <div style="position:absolute; inset: 0 {{ r.pad }} 6px; overflow:hidden; background: {{ c.bg }};">
         <h1 class="sr-only">{{ t.name }}</h1>
         <div style="position:absolute; inset:0; container-type:size; display:flex; align-items:center; justify-content:center;">
         <div style="position:relative; width: {{ heroW }}; height: {{ heroH }}; overflow:hidden;">
@@ -1157,8 +1157,8 @@ class Component extends DCLogic {
       ? { bg: '#141210', fg: '#ede6d4', dim: '#9a9282', soft: '#b3aa97', line: '#2c2822', panel: '#1c1a17', accent: accent, void: '#0a0908' }
       : { bg: '#ffffff', fg: '#191410', dim: '#6f6553', soft: '#4a3d30', line: '#e9e2d2', panel: '#f6f1e5', accent: accent, void: '#f2efe8' };
     const f = fa
-      ? { body: "'Vazirmatn', sans-serif", disp: "'Vazirmatn', sans-serif", dispStyle: 'normal', dispWeight: '600', read: "'Vazirmatn', sans-serif", nav: "'Vazirmatn', sans-serif", navSize: '13px', navTrack: '0', navCase: 'none', navGap: '26px' }
-      : { body: "'IBM Plex Sans', sans-serif", disp: "'Instrument Serif', serif", dispStyle: 'italic', dispWeight: '400', read: "'EB Garamond', serif", nav: "'IBM Plex Sans', sans-serif", navSize: '11px', navTrack: '0.16em', navCase: 'uppercase', navGap: '28px' };
+      ? { name: "'Vazirmatn', sans-serif", nameWeight: '600', nameTrack: '0', body: "'Vazirmatn', sans-serif", disp: "'Vazirmatn', sans-serif", dispStyle: 'normal', dispWeight: '600', read: "'Vazirmatn', sans-serif", nav: "'Vazirmatn', sans-serif", navSize: '13px', navTrack: '0', navCase: 'none', navGap: '26px' }
+      : { name: "'IBM Plex Sans', sans-serif", nameWeight: '500', nameTrack: '0.01em', body: "'IBM Plex Sans', sans-serif", disp: "'Instrument Serif', serif", dispStyle: 'italic', dispWeight: '400', read: "'EB Garamond', serif", nav: "'IBM Plex Sans', sans-serif", navSize: '11px', navTrack: '0.16em', navCase: 'uppercase', navGap: '28px' };
 
     // ---- navigation: sections without published content are hidden instead of showing invented items
     const has = {
