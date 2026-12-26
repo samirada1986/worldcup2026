@@ -20,7 +20,7 @@ $url = site_url();
 $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => t($p['title'], $l), 'description' => $intro[0] ?? '',
        'author' => ['@type' => 'Person', 'name' => t($s['name'] ?? null, $l)], 'image' => array_map(static fn($im) => [
            '@type' => 'ImageObject', 'contentUrl' => $url . '/' . $im['src'], 'description' => t($im['alt'] ?? null, $l),
-           'width' => (int)$im['w'], 'height' => (int)$im['h']], $images)];
+           'width' => (int)$im['w'], 'height' => (int)$im['h']], array_values(stills($images)))];
 ?>
 <article class="mx-auto max-w-[96rem] px-6 pt-14 sm:px-10 sm:pt-20">
   <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
@@ -46,6 +46,13 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   </header>
 
   <div class="mt-16 sm:mt-24"><?= sequence($images, (string)($p['layout'] ?? 'editorial'), $l) ?></div>
+
+  <?php $st = tl($p['statement'] ?? null, $l); if ($st): ?>
+  <section <?= rv() ?> class="mt-28 grid gap-6 border-t border-line pt-10 sm:mt-40 lg:grid-cols-12 lg:gap-12">
+    <h2 class="eyebrow lg:col-span-4"><?= e($d['statement']) ?></h2>
+    <div class="prose-quiet max-w-reading lg:col-span-7 lg:col-start-6"><?php foreach ($st as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+  </section>
+  <?php endif; ?>
 
   <footer class="mt-28 border-t border-line pt-10 sm:mt-40">
     <div <?= rv() ?> class="mb-10">

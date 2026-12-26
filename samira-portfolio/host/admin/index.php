@@ -8,7 +8,7 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 try {
     ensure_private();
@@ -114,6 +114,9 @@ function thumb(?array $im): string
 {
     if (empty($im['src'])) {
         return '<span class="noimg">بدون عکس</span>';
+    }
+    if (($im['type'] ?? '') === 'video') {
+        return '<video src="../' . e($im['src']) . '#t=0.001" muted playsinline preload="metadata"></video>';
     }
     return '<img src="../' . e($im['sm'] ?? $im['src']) . '" alt="" loading="lazy">';
 }
@@ -415,6 +418,7 @@ function page_project(bool $isPost): void
         $p['year'] = post_pair('year');
         $p['medium'] = post_pair('medium');
         $p['intro'] = post_paras('intro');
+        $p['statement'] = post_paras('statement');
         $p['layout'] = array_key_exists(post('layout'), LAYOUTS) ? post('layout') : 'editorial';
         $p['status'] = post('status') === 'ongoing' ? 'ongoing' : 'complete';
         $p['seo'] = ['title' => post_pair('seo_title'), 'description' => post_pair('seo_description')];
@@ -435,6 +439,7 @@ function page_project(bool $isPost): void
         . field_pair('year', 'سال', $p['year'] ?? null, 'text', 4, 'اگر خالی بماند نمایش داده نمی‌شود.')
         . field_pair('medium', 'مدیوم', $p['medium'] ?? null)
         . field_pair('intro', 'معرفی مجموعه', $p['intro'] ?? null, 'paras', 7, 'پاراگراف اول درشت‌تر نمایش داده می‌شود.')
+        . field_pair('statement', 'بیانیه‌ی هنرمند (اختیاری)', $p['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی این مجموعه؛ بعد از عکس‌ها نمایش داده می‌شود. اگر خالی بماند، نمایش داده نمی‌شود.')
         . '<div class="field"><span class="lbl">وضعیت</span><label class="choice inline-choice"><input type="radio" name="status" value="complete"' . (($p['status'] ?? '') !== 'ongoing' ? ' checked' : '') . '> تمام‌شده</label>'
         . '<label class="choice inline-choice"><input type="radio" name="status" value="ongoing"' . (($p['status'] ?? '') === 'ongoing' ? ' checked' : '') . '> در حال انجام</label></div>'
         . '<div class="field"><span class="lbl">چیدمان صفحه</span>' . $layouts . '</div>'
@@ -508,6 +513,9 @@ function page_photos(bool $isPost): void
             redirect($back . '#ph-' . post('id'));
         }
         if ($do === 'cover') {
+            if (($p['images'][$i]['type'] ?? '') === 'video') {
+                redirect($back, 'کاور باید عکس باشد، نه ویدیو.', 'error');
+            }
             $p['cover'] = $p['images'][$i]['src'];
             save_project($p);
             redirect($back, 'کاور مجموعه عوض شد.');
@@ -540,10 +548,11 @@ function page_photos(bool $isPost): void
         . '<div class="bar"><h1>' . e(t($p['title'], 'fa')) . ' — عکس‌ها</h1><div class="row-btns"><a class="btn ghost small" href="' . e(url('project', ['slug' => $p['slug']])) . '">متن و تنظیمات</a>'
         . (!empty($p['published']) ? '<a class="btn ghost small" href="../fa/works/' . e($p['slug']) . '" target="_blank" rel="noopener">↗ دیدن روی سایت</a>' : '<span class="tag">پیش‌نویس</span>') . '</div></div>'
         . '<form method="post" enctype="multipart/form-data" action="' . e($back) . '" class="upload">' . csrf_field() . '<input type="hidden" name="do" value="upload">'
-        . '<label class="lbl" for="photos">افزودن عکس</label><input id="photos" type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple required> '
+        . '<label class="lbl" for="photos">افزودن عکس</label><input id="photos" type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required data-video-dims> '
+        . '<input type="hidden" name="dims" value="">'
         . '<button class="btn">آپلود</button>'
         . '<div class="help">می‌توانید چند عکس را با هم انتخاب کنید (JPEG، PNG یا WebP، هرکدام تا ' . fa_digits((string)MAX_IMAGE_MB) . ' مگابایت). سقف هر بار ارسال روی این هاست: '
-        . e((string)ini_get('post_max_size')) . '. عکس‌ها به ترتیب نام فایل به آخر مجموعه اضافه می‌شوند. هیچ عکسی بریده نمی‌شود.</div></form>'
+        . e((string)ini_get('post_max_size')) . '. عکس‌ها به ترتیب نام فایل به آخر مجموعه اضافه می‌شوند. هیچ عکسی بریده نمی‌شود. ویدیو (MP4 یا WebM، تا ' . fa_digits((string)MAX_VIDEO_MB) . ' مگابایت و در حد سقف هاست) همان‌طور که هست ذخیره می‌شود؛ بهتر است کم‌حجم و H.264 باشد.</div></form>'
         . ($n ? '<p class="muted">ترتیب این صفحه همان ترتیب صفحه‌ی مجموعه در سایت است. عکس‌ها را با موس بکشید و «ذخیره‌ی ترتیب تازه» را بزنید، یا از ↑ ↓ استفاده کنید. '
             . '«چیدمان» تعیین می‌کند هر عکس در چیدمان ترکیبی بزرگ و تنها باشد، با عکس بعدی جفت شود، یا تنها در چپ یا راست بنشیند.</p>' : '')
         . '<div class="grid" data-sortable>';
@@ -559,7 +568,7 @@ function page_photos(bool $isPost): void
             . '<form method="post" action="' . e($back) . '" class="inline hint">' . csrf_field() . '<input type="hidden" name="do" value="hint"><input type="hidden" name="id" value="' . e($im['id']) . '">'
             . '<select name="hint" data-autosubmit aria-label="چیدمان عکس ' . e((string)($i + 1)) . '">' . $hintOpts((string)($im['hint'] ?? 'auto')) . '</select><noscript><button class="btn ghost small">ذخیره</button></noscript></form>'
             . '<a class="btn small" href="' . e(url('photo', ['slug' => $p['slug'], 'id' => $im['id']])) . '">توضیح و کپشن</a>'
-            . (!$isCover ? post_button($back, 'کاور شود', ['do' => 'cover', 'id' => $im['id']]) : '')
+            . (!$isCover && ($im['type'] ?? '') !== 'video' ? post_button($back, 'کاور شود', ['do' => 'cover', 'id' => $im['id']]) : '')
             . ($i > 0 ? post_button($back, '↑', ['do' => 'move', 'dir' => 'up', 'id' => $im['id']], 'btn ghost small arrow') : '')
             . ($i < $n - 1 ? post_button($back, '↓', ['do' => 'move', 'dir' => 'down', 'id' => $im['id']], 'btn ghost small arrow') : '')
             . post_button($back, 'حذف', ['do' => 'delete', 'id' => $im['id']], 'btn danger small', 'این عکس از مجموعه برداشته شود؟')
@@ -589,7 +598,7 @@ function page_photo(bool $isPost): void
         $im['text'] = post_paras('text');
         $im['hint'] = array_key_exists(post('hint'), HINTS) ? post('hint') : 'auto';
         $p['images'][$i] = $im;
-        if (post('cover') === '1') {
+        if (post('cover') === '1' && ($im['type'] ?? '') !== 'video') {
             $p['cover'] = $im['src'];
         }
         save_project($p);
@@ -603,7 +612,7 @@ function page_photo(bool $isPost): void
     $hasNext = isset($p['images'][$i + 1]);
     $html = '<p class="crumb"><a href="' . e(url('projects')) . '">مجموعه‌ها</a> ← <a href="' . e(url('photos', ['slug' => $p['slug']])) . '">' . e(t($p['title'], 'fa')) . '</a> ←</p>'
         . '<h1>عکس ' . fa_digits(str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT)) . '</h1>'
-        . '<div class="photo-edit"><div class="preview"><img src="../' . e($im['sm'] ?? $im['src']) . '" alt=""><div class="help" dir="ltr">' . (int)$im['w'] . ' × ' . (int)$im['h'] . ' px</div></div>'
+        . '<div class="photo-edit"><div class="preview">' . (($im['type'] ?? '') === 'video' ? '<video src="../' . e($im['src']) . '" controls playsinline preload="metadata"></video>' : '<img src="../' . e($im['sm'] ?? $im['src']) . '" alt="">') . '<div class="help" dir="ltr">' . (int)$im['w'] . ' × ' . (int)$im['h'] . ' px</div></div>'
         . '<form method="post" action="' . e(url('photo', ['slug' => $p['slug'], 'id' => $im['id']])) . '">' . csrf_field()
         . field_pair('alt', 'توضیح برای نابینایان و گوگل', $im['alt'] ?? null, 'area', 2, 'آن‌چه در عکس دیده می‌شود، در یک جمله. روی سایت نمایش داده نمی‌شود؛ صفحه‌خوان‌ها و گوگل آن را می‌خوانند.')
         . field_pair('caption', 'کپشن (زیر عکس)', $im['caption'] ?? null, 'text', 4, 'اختیاری. اگر خالی بماند فقط شماره‌ی عکس نمایش داده می‌شود.')
@@ -656,6 +665,7 @@ function page_site(bool $isPost): void
             redirect(url('site') . '#announce', 'برای روشن کردن کادر خبر، عنوان را بنویسید.', 'error');
         }
         $s['biography'] = post_paras('biography');
+        $s['statement'] = post_paras('statement');
         $s['themes'] = post_lines('themes');
         $s['email'] = $email;
         $s['instagram'] = ltrim(preg_replace('#^https?://(www\.)?instagram\.com/#i', '', trim(post('instagram'), '/ ')), '@');
@@ -673,7 +683,8 @@ function page_site(bool $isPost): void
         . field_pair('role', 'عنوان', $s['role'] ?? null, 'text', 4, 'زیر نام در بالای صفحه.')
         . field_pair('location', 'شهر', $s['location'] ?? null)
         . '<h2>صفحه‌ی «درباره»</h2>'
-        . field_pair('biography', 'بیوگرافی', $s['biography'] ?? null, 'paras', 10, 'پاراگراف اول در صفحه‌ی اول سایت هم نمایش داده می‌شود.')
+        . field_pair('biography', 'بیوگرافی', $s['biography'] ?? null, 'paras', 10, 'در صفحه‌ی «درباره» نمایش داده می‌شود.')
+        . field_pair('statement', 'بیانیه‌ی هنرمند (اختیاری)', $s['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی کارش. اگر پر شود، پاراگراف اولش در صفحه‌ی اول و کل متن در صفحه‌ی «درباره» نمایش داده می‌شود؛ اگر خالی بماند، صفحه‌ی اول پاراگراف اول بیوگرافی را نشان می‌دهد.')
         . field_pair('themes', 'محورهای کار', $s['themes'] ?? null, 'lines', 5)
         . ($portrait ? field_pair('portrait_alt', 'توضیح پرتره (برای نابینایان)', $portrait['alt'] ?? null, 'text') : '')
         . '<h2>متن‌های کوتاه صفحه‌ها</h2>'

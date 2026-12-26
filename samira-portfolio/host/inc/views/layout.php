@@ -19,8 +19,10 @@ $isActive = static fn(string $h) => $path === $h || str_starts_with($path, $h . 
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $ig = instagram_handle();
 $year = date('Y');
+$theme = in_array($_COOKIE['theme'] ?? '', ['light', 'dark'], true) ? $_COOKIE['theme'] : '';
+$themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-toggle data-dark="' . e($d['theme']['dark']) . '" data-light="' . e($d['theme']['light']) . '" data-label="' . e($d['theme']['label']) . '" class="' . $cls . '"></button>';
 ?><!DOCTYPE html>
-<html lang="<?= $l ?>" dir="<?= $l === 'fa' ? 'rtl' : 'ltr' ?>">
+<html lang="<?= $l ?>" dir="<?= $l === 'fa' ? 'rtl' : 'ltr' ?>"<?= $theme ? ' data-theme="' . $theme . '"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,7 +51,7 @@ $year = date('Y');
 <link rel="preload" href="<?= e(asset('assets/fonts/vazirmatn-arabic.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php else: ?>
 <link rel="preload" href="<?= e(asset('assets/fonts/newsreader-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?= e(asset('assets/fonts/inter-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(asset('assets/fonts/dm-sans-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('assets/site.css')) ?>?v=<?= e(ASSET_VERSION) ?>">
 <script type="application/ld+json"><?= json_encode([
@@ -62,7 +64,7 @@ $year = date('Y');
 <body class="<?= $l === 'fa' ? 'font-fa' : 'font-sans' ?>">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-paper focus:px-4 focus:py-2 focus:text-ui"><?= e($d['skip']) ?></a>
 
-<header data-header data-scrolled="false" data-open="false" class="group/h sticky top-0 z-50 bg-transparent transition-colors duration-500 data-[scrolled=true]:bg-paper/85 data-[scrolled=true]:backdrop-blur-md">
+<header data-header data-scrolled="false" data-open="false" class="group/h sticky top-0 z-50 bg-paper transition-colors duration-500">
   <div class="mx-auto flex max-w-wide items-center justify-between border-b border-transparent px-6 py-5 transition-[padding,border-color] duration-500 group-data-[scrolled=true]/h:border-line/70 group-data-[scrolled=true]/h:py-3.5 sm:px-10">
     <a href="<?= e(href("/$l")) ?>" class="group -my-3 flex flex-col py-3 leading-none">
       <span class="<?= $fontTitle ?> text-body tracking-tight text-ink"><?= e($name) ?></span>
@@ -75,6 +77,7 @@ $year = date('Y');
       <?php endforeach; ?>
       <span class="h-3 w-px bg-line" aria-hidden="true"></span>
       <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide text-stone transition-colors hover:text-ink"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
+      <?= $themeBtn('-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide text-stone transition-colors hover:text-ink') ?>
     </nav>
 
     <button type="button" data-menu-toggle class="relative z-50 -me-2 flex h-11 w-11 items-center justify-center md:hidden" aria-expanded="false" aria-label="<?= e($d['menu']) ?>" data-label-open="<?= e($d['menu']) ?>" data-label-close="<?= e($d['close']) ?>">
@@ -92,7 +95,8 @@ $year = date('Y');
         <a href="<?= e(href($h)) ?>" style="--i:<?= 120 + $i * 55 ?>ms" class="translate-y-3 font-serif text-display-md tracking-tight opacity-0 transition-all duration-500 group-data-[open=true]/h:translate-y-0 group-data-[open=true]/h:opacity-100 group-data-[open=true]/h:[transition-delay:var(--i)] <?= $isActive($h) ? 'text-ink' : 'text-stone' ?>"><?= e($label) ?></a>
       <?php endforeach; ?>
       <div class="rule-clay mt-8"></div>
-      <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="mt-6 font-sans text-ui uppercase tracking-[0.2em] text-stone"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
+      <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="mt-6 w-fit py-2 font-sans text-ui uppercase tracking-[0.2em] text-stone"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
+      <?= $themeBtn('mt-2 w-fit py-2 text-start font-sans text-ui uppercase tracking-[0.2em] text-stone') ?>
     </nav>
   </div>
 </header>
@@ -127,7 +131,7 @@ $year = date('Y');
 </footer>
 <?php $ann = $s['announcement'] ?? null; if (!empty($ann['enabled']) && t($ann['title'] ?? null, $l) !== ''):
   $annId = substr(md5(json_encode($ann)), 0, 8); $annLink = trim((string)($ann['link'] ?? '')); ?>
-<aside data-announce="<?= e($annId) ?>" aria-label="<?= e(t($ann['label'] ?? null, $l) ?: t($ann['title'], $l)) ?>" class="fixed bottom-4 start-4 end-4 z-40 border border-line bg-paper/95 px-5 py-4 shadow-[0_8px_30px_rgb(26_23_20/0.08)] backdrop-blur-md transition-opacity duration-500 print:hidden sm:end-auto sm:max-w-sm">
+<aside data-announce="<?= e($annId) ?>" aria-label="<?= e(t($ann['label'] ?? null, $l) ?: t($ann['title'], $l)) ?>" class="fixed bottom-4 start-4 end-4 z-40 border border-ink bg-paper px-5 py-4 transition-opacity duration-500 print:hidden sm:end-auto sm:max-w-sm">
   <button type="button" data-announce-close class="absolute end-1 top-1 flex h-11 w-11 items-center justify-center text-stone transition-colors hover:text-ink" aria-label="<?= e($d['close']) ?>"><span aria-hidden="true">✕</span></button>
   <?php if (t($ann['label'] ?? null, $l) !== ''): ?><p class="eyebrow pe-8"><?= e(t($ann['label'], $l)) ?></p><?php endif; ?>
   <p class="<?= $fontTitle ?> mt-1.5 pe-8 text-lede leading-snug text-ink">
@@ -137,6 +141,6 @@ $year = date('Y');
   <?php if (t($ann['detail'] ?? null, $l) !== ''): ?><p class="caption mt-1"><?= e(t($ann['detail'], $l)) ?></p><?php endif; ?>
 </aside>
 <?php endif; ?>
-<div data-lb-labels hidden data-close="<?= e($d['lb']['close']) ?>" data-prev="<?= e($d['lb']['prev']) ?>" data-next="<?= e($d['lb']['next']) ?>"></div>
+<div data-lb-labels hidden data-play="<?= e($d['video']['play']) ?>" data-pause="<?= e($d['video']['pause']) ?>" data-close="<?= e($d['lb']['close']) ?>" data-prev="<?= e($d['lb']['prev']) ?>" data-next="<?= e($d['lb']['next']) ?>"></div>
 </body>
 </html>

@@ -16,17 +16,17 @@ $arrow = $l === 'fa' ? '←' : '→';
   </div>
 
   <ul class="mt-14 border-t border-line sm:mt-20">
-    <?php foreach ($projects as $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); ?>
+    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); ?>
       <li class="border-b border-line">
         <div <?= rv() ?>>
           <a href="<?= e(href("/$l/works/" . $p['slug'])) ?>" class="group grid gap-6 py-10 sm:py-14 lg:grid-cols-12 lg:items-end lg:gap-12">
             <div class="lg:col-span-7">
-              <div class="overflow-hidden bg-paper-deep" style="max-width:<?= (int)$c['w'] ?>px">
+              <div class="bg-paper-deep" style="max-width:<?= (int)$c['w'] ?>px">
                 <?= img($c, t($c['alt'] ?? null, $l), '(max-width: 1024px) 100vw, min(52vw, ' . (int)$c['w'] . 'px)', 'h-auto w-full transition-opacity duration-500 group-hover:opacity-90') ?>
               </div>
             </div>
             <div class="lg:col-span-4 lg:col-start-9">
-              <p class="eyebrow"><?= e(($p['status'] ?? '') === 'ongoing' ? $d['works']['ongoing'] : t($p['kicker'] ?? null, $l)) ?></p>
+              <p class="eyebrow"><span class="tabular-nums"><?= plate_no($k, $l) ?></span> — <?= e(($p['status'] ?? '') === 'ongoing' ? $d['works']['ongoing'] : t($p['kicker'] ?? null, $l)) ?></p>
               <h2 class="<?= $fontTitle ?> mt-3 text-display-md font-light text-ink"><?= e(t($p['title'], $l)) ?></h2>
               <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 font-sans text-meta text-stone">
                 <?php if ($year !== ''): ?><dt class="text-stone-light"><?= e($d['works']['year']) ?></dt><dd><?= e($year) ?></dd><?php endif; ?>

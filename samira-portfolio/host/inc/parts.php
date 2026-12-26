@@ -14,6 +14,13 @@ function index_strip(array $images, string $base, string $l): string
 {
     $h = '<ul class="group/strip no-scrollbar -mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 sm:-mx-10 sm:gap-4 sm:px-10">';
     foreach ($images as $i => $im) {
+        if (is_video($im)) {
+            $h .= '<li class="shrink-0 snap-start"><a href="' . e($base) . '#plate-' . ($i + 1) . '" aria-label="' . e(plate_no($i, $l) . ' — ' . dict($l)['video']['film']) . '"'
+                . ' class="block opacity-100 transition-opacity duration-500 group-hover/strip:opacity-45 hover:!opacity-100 focus-visible:!opacity-100">'
+                . '<span class="flex h-[72px] w-[128px] items-center justify-center border border-line font-sans text-caption uppercase tracking-[0.18em] text-stone sm:h-[96px] sm:w-[170px]">' . e(dict($l)['video']['film']) . '</span>'
+                . '<span class="caption mt-2 block tabular-nums text-stone-light">' . plate_no($i, $l) . '</span></a></li>';
+            continue;
+        }
         $thumb = !empty($im['sm']) ? ['src' => $im['sm']] + $im : $im;
         unset($thumb['sm']);
         $h .= '<li class="shrink-0 snap-start"><a href="' . e($base) . '#plate-' . ($i + 1) . '" aria-label="' . e(plate_no($i, $l) . ' — ' . t($im['alt'] ?? null, $l)) . '"'
@@ -31,9 +38,12 @@ function index_strip(array $images, string $base, string $l): string
 function figure(array $images, int $i, string $l, string $sizes = '', string $class = '', bool $priority = false, float $delay = 0): string
 {
     $im = $images[$i];
-    $w = (int)$im['w'];
+    $w = (int)($im['w'] ?? 0);
     $alt = t($im['alt'] ?? null, $l);
     $cap = t($im['caption'] ?? null, $l);
+    if (is_video($im)) {
+        return film($im, $i, $l, $class, $delay);
+    }
     $sizes = $sizes ?: "(max-width: {$w}px) 100vw, {$w}px";
     return '<figure id="plate-' . ($i + 1) . '" class="group scroll-mt-24 ' . e($class) . '" style="max-width:' . $w . 'px">'
         . '<button type="button" data-lb-open="' . $i . '" data-reveal="mask" data-state="visible"' . ($priority ? ' data-priority' : '')
@@ -43,6 +53,30 @@ function figure(array $images, int $i, string $l, string $sizes = '', string $cl
         . '<figcaption class="caption mt-3 flex items-baseline gap-3">'
         . '<span class="tabular-nums text-stone-light transition-colors duration-500 group-hover:text-ink">' . plate_no($i, $l) . '</span>'
         . ($cap !== '' ? '<span>' . e($cap) . '</span>' : '') . '</figcaption></figure>';
+}
+
+/**
+ * A film in the sequence: silent and looping while it is on screen (unless motion is reduced),
+ * always with a visible Play/Pause control and a full-screen view with sound and controls.
+ */
+function film(array $im, int $i, string $l, string $class = '', float $delay = 0): string
+{
+    $d = dict($l)['video'];
+    $w = (int)(($im['w'] ?? 0) ?: 1600);
+    $h = (int)(($im['h'] ?? 0) ?: 900);
+    $alt = t($im['alt'] ?? null, $l);
+    $cap = t($im['caption'] ?? null, $l);
+    $btn = 'inline-flex min-h-11 items-center font-sans text-caption uppercase tracking-[0.18em] text-stone transition-colors hover:text-ink';
+    return '<figure id="plate-' . ($i + 1) . '" class="group scroll-mt-24 ' . e($class) . '" style="max-width:' . $w . 'px">'
+        . '<div data-reveal="mask" data-state="visible"' . ($delay ? ' style="--d:' . $delay . 's"' : '') . ' class="relative bg-paper-deep">'
+        . '<video data-film muted loop playsinline preload="metadata" width="' . $w . '" height="' . $h . '" src="' . e(asset($im['src'])) . '#t=0.001"'
+        . ' class="block h-auto w-full"' . ($alt !== '' ? ' aria-label="' . e($alt) . '"' : '') . '></video></div>'
+        . '<figcaption class="caption mt-1 flex flex-wrap items-baseline gap-x-3">'
+        . '<span class="tabular-nums text-stone-light">' . plate_no($i, $l) . '</span>'
+        . ($cap !== '' ? '<span>' . e($cap) . '</span>' : '')
+        . '<span class="ms-auto flex gap-5"><button type="button" data-film-toggle class="' . $btn . '">' . e($d['play']) . '</button>'
+        . '<button type="button" data-lb-open="' . $i . '" class="' . $btn . '">' . e($d['full']) . '</button></span>'
+        . '</figcaption></figure>';
 }
 
 /**

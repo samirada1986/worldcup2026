@@ -74,7 +74,7 @@ form.inline.hint select { width: auto; padding: 4px 8px; font-size: 13px; min-he
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .ph { background: #fff; border: 1px solid #e0d8c8; border-radius: 8px; overflow: hidden; cursor: grab; }
 .ph .img { height: 160px; background: #ece6d8; display: flex; align-items: center; justify-content: center; padding: 6px; }
-.ph .img img { max-width: 100%; max-height: 100%; }  /* whole photograph, never cropped */
+.ph .img img, .ph .img video { max-width: 100%; max-height: 100%; }  /* whole photograph, never cropped */
 .ph .meta { padding: 8px 10px 4px; font-size: 13px; }
 .ph .cap { color: #6c645b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph .row-btns { padding: 6px 10px 10px; }
@@ -82,7 +82,7 @@ form.inline.hint select { width: auto; padding: 4px 8px; font-size: 13px; min-he
 .sticky-save { position: sticky; bottom: 0; background: #f7f4ec; padding: 12px 0; border-top: 1px solid #e0d8c8; margin-top: 12px; }
 
 .photo-edit { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.photo-edit .preview img { width: 100%; height: auto; display: block; border-radius: 6px; background: #ece6d8; }
+.photo-edit .preview img, .photo-edit .preview video { width: 100%; height: auto; display: block; border-radius: 6px; background: #ece6d8; }
 .portrait img { max-width: 220px; height: auto; border-radius: 6px; display: block; margin-bottom: 8px; }
 
 .msg { background: #fff; border: 1px solid #e0d8c8; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }

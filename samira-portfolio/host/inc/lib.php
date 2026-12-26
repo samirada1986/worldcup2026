@@ -179,7 +179,7 @@ function all_projects(): array
 /** Published projects that have at least one photograph. */
 function projects(): array
 {
-    return array_values(array_filter(all_projects(), static fn($p) => !empty($p['published']) && count($p['images']) > 0));
+    return array_values(array_filter(all_projects(), static fn($p) => !empty($p['published']) && stills($p['images'])));
 }
 
 function project(string $slug): ?array
@@ -203,25 +203,70 @@ function featured_project(): ?array
     return $ps[0] ?? null;
 }
 
-/** The cover photograph of a project (falls back to its first photograph). */
+function is_video(array $im): bool
+{
+    return ($im['type'] ?? '') === 'video';
+}
+
+/** Photographs only (films are left out), keeping their positions in the sequence as keys. */
+function stills(array $items): array
+{
+    return array_filter($items, static fn($im) => !is_video($im));
+}
+
+/** The cover photograph of a project (falls back to its first photograph; never a film). */
 function cover(array $p): ?array
 {
-    foreach ($p['images'] as $im) {
-        if (($im['src'] ?? '') === ($p['cover'] ?? '')) {
-            return $im;
-        }
-    }
-    return $p['images'][0] ?? null;
+    $i = cover_index($p);
+    return $p['images'][$i] ?? null;
 }
 
 function cover_index(array $p): int
 {
+    $first = null;
     foreach ($p['images'] as $i => $im) {
+        if (is_video($im)) {
+            continue;
+        }
+        $first ??= $i;
         if (($im['src'] ?? '') === ($p['cover'] ?? '')) {
             return $i;
         }
     }
-    return 0;
+    return $first ?? 0;
+}
+
+/**
+ * Up to $n photographs for the home page, drawn across the work rather than from one project:
+ * every project's cover first, then evenly spaced plates from the featured project.
+ * Each entry: [image, project, index in the project].
+ */
+function home_plates(int $n = 3): array
+{
+    $out = [];
+    $seen = [];
+    $add = static function (array $p, int $i) use (&$out, &$seen, $n) {
+        $im = $p['images'][$i] ?? null;
+        if (!$im || is_video($im) || isset($seen[$im['src']]) || count($out) >= $n) {
+            return;
+        }
+        $seen[$im['src']] = true;
+        $out[] = [$im, $p, $i];
+    };
+    foreach (projects() as $p) {
+        $add($p, cover_index($p));
+    }
+    if (($f = featured_project()) && count($out) < $n) {
+        $keys = array_keys(stills($f['images']));
+        $step = max(1, intdiv(count($keys), $n));
+        for ($k = $step; $k < count($keys) && count($out) < $n; $k += $step) {
+            $add($f, $keys[$k]);
+        }
+        foreach ($keys as $k) {
+            $add($f, $k);
+        }
+    }
+    return $out;
 }
 
 /** Published journal notes, newest first. */
@@ -322,7 +367,7 @@ function lightbox_json(array $images, string $l): string
 {
     $out = [];
     foreach ($images as $im) {
-        $out[] = ['src' => asset($im['src']), 'w' => (int)$im['w'], 'h' => (int)$im['h'], 'alt' => t($im['alt'] ?? null, $l),
+        $out[] = ['type' => is_video($im) ? 'video' : 'image', 'src' => asset($im['src']), 'w' => (int)(($im['w'] ?? 0) ?: 1600), 'h' => (int)(($im['h'] ?? 0) ?: 900), 'alt' => t($im['alt'] ?? null, $l),
                   'caption' => t($im['caption'] ?? null, $l)];
     }
     return json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);

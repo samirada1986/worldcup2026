@@ -54,7 +54,7 @@ execFileSync(join(ROOT, "node_modules/.bin/tailwindcss"),
 // 3. Fonts (self-hosted; SIL Open Font License).
 const fonts = [
   ["newsreader", "newsreader-latin-opsz-normal.woff2", "newsreader-latin.woff2"],
-  ["inter", "inter-latin-wght-normal.woff2", "inter-latin.woff2"],
+  ["dm-sans", "dm-sans-latin-wght-normal.woff2", "dm-sans-latin.woff2"],
   ["vazirmatn", "vazirmatn-arabic-wght-normal.woff2", "vazirmatn-arabic.woff2"],
   ["vazirmatn", "vazirmatn-latin-wght-normal.woff2", "vazirmatn-latin.woff2"],
 ];

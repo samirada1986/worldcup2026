@@ -22,6 +22,7 @@ const UPLOAD_DIR    = ROOT . '/media/u';
 const PRIVATE_GUARD = "<?php http_response_code(404); exit; ?>\n";
 
 const MAX_IMAGE_MB = 25;
+const MAX_VIDEO_MB = 200;
 const LARGE_WIDTH  = 2400;   // longest stored width; photographs are never shown larger than their own pixels
 const SMALL_WIDTH  = 640;    // small copy for phones and thumbnails
 
@@ -353,6 +354,10 @@ function store_upload(array $file, string $folder): array
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         throw new RuntimeException('آپلود انجام نشد (کد ' . (int)$err . ').');
     }
+    $kind = (string)(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    if (in_array($kind, ['video/mp4', 'video/webm', 'video/quicktime'], true)) {
+        return store_video($file, $folder, $kind);
+    }
     if ($file['size'] > MAX_IMAGE_MB * 1048576) {
         throw new RuntimeException('«' . $file['name'] . '»: حجم عکس بیشتر از ' . fa_digits((string)MAX_IMAGE_MB) . ' مگابایت است.');
     }
@@ -400,6 +405,34 @@ function store_upload(array $file, string $folder): array
         $sm = "media/u/$folder/$base-640.jpg";
     }
     return ['id' => new_id(), 'src' => "media/u/$folder/$base.jpg", 'sm' => $sm, 'w' => imagesx($large), 'h' => imagesy($large)];
+}
+
+/**
+ * A film is stored exactly as uploaded (no re-encoding on a shared host). Its pixel size comes from the
+ * browser, which reads it before the upload (admin.js); 16:9 is assumed when that is missing.
+ */
+function store_video(array $file, string $folder, string $mime): array
+{
+    if ($file['size'] > MAX_VIDEO_MB * 1048576) {
+        throw new RuntimeException('«' . $file['name'] . '»: حجم ویدیو بیشتر از ' . fa_digits((string)MAX_VIDEO_MB) . ' مگابایت است.');
+    }
+    $folder = preg_replace('/[^a-z0-9-]/', '', $folder) ?: 'misc';
+    $dir = UPLOAD_DIR . '/' . $folder;
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+        throw new RuntimeException('پوشه‌ی media/u ساخته نشد. دسترسی نوشتن پوشه‌ی media را بررسی کنید.');
+    }
+    $ext = $mime === 'video/webm' ? 'webm' : 'mp4';
+    $name = slugify(pathinfo((string)$file['name'], PATHINFO_FILENAME)) ?: 'film';
+    $base = substr($name, 0, 40) . '-' . bin2hex(random_bytes(3));
+    if (!move_uploaded_file($file['tmp_name'], "$dir/$base.$ext")) {
+        throw new RuntimeException('ویدیو ذخیره نشد. دسترسی نوشتن پوشه‌ی media را بررسی کنید.');
+    }
+    $dims = json_decode((string)($_POST['dims'] ?? ''), true);
+    [$w, $h] = is_array($dims[$file['name']] ?? null) ? array_map('intval', $dims[$file['name']]) : [0, 0];
+    if ($w < 16 || $h < 16 || $w > 8000 || $h > 8000) {
+        [$w, $h] = [1600, 900];
+    }
+    return ['id' => new_id(), 'type' => 'video', 'src' => "media/u/$folder/$base.$ext", 'sm' => null, 'w' => $w, 'h' => $h];
 }
 
 function fit_width(GdImage $img, int $max): GdImage

@@ -19,6 +19,13 @@ $themes = tl($s['themes'] ?? null, $l);
         <?php foreach (tl($s['biography'] ?? null, $l) as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
       </div>
 
+      <?php $st = tl($s['statement'] ?? null, $l); if ($st): ?>
+      <section <?= rv() ?> class="mt-16 max-w-reading border-s border-ink ps-6 sm:ps-8">
+        <h2 class="eyebrow mb-5"><?= e($d['statement']) ?></h2>
+        <div class="prose-quiet"><?php foreach ($st as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+      </section>
+      <?php endif; ?>
+
       <?php if ($themes): ?>
       <div <?= rv() ?> class="mt-14">
         <div class="rule-clay mb-5"></div>
@@ -37,7 +44,7 @@ $themes = tl($s['themes'] ?? null, $l);
 
     <?php if (!empty($portrait['src'])): ?>
     <div <?= rv(0.12) ?>>
-      <div class="relative overflow-hidden bg-charcoal lg:sticky lg:top-28" style="max-width:<?= (int)$portrait['w'] ?>px">
+      <div class="relative bg-paper-deep lg:sticky lg:top-28" style="max-width:<?= (int)$portrait['w'] ?>px">
         <?= img($portrait, t($portrait['alt'] ?? null, $l), '(max-width:1024px) 100vw, 40vw') ?>
       </div>
     </div>

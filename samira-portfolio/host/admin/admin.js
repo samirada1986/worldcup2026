@@ -13,6 +13,21 @@
     s.addEventListener('change', function () { s.form.submit(); });
   });
 
+  // Films: read each video's pixel size in the browser before upload (the host cannot).
+  document.querySelectorAll('input[data-video-dims]').forEach(function (inp) {
+    var out = inp.form.querySelector('input[name=dims]');
+    inp.addEventListener('change', function () {
+      var dims = {};
+      Array.prototype.forEach.call(inp.files, function (f) {
+        if (!/^video\//.test(f.type)) return;
+        var v = document.createElement('video');
+        v.preload = 'metadata';
+        v.onloadedmetadata = function () { dims[f.name] = [v.videoWidth, v.videoHeight]; out.value = JSON.stringify(dims); URL.revokeObjectURL(v.src); };
+        v.src = URL.createObjectURL(f);
+      });
+    });
+  });
+
   // Drag-and-drop ordering: children of [data-sortable] carry data-sort-id; the order form appears once moved.
   var list = document.querySelector('[data-sortable]');
   var form = document.querySelector('[data-sort-form]');
