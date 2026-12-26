@@ -3,7 +3,6 @@
 $s = site_data();
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $portrait = $s['portrait'] ?? null;
-$themes = tl($s['themes'] ?? null, $l);
 ?>
 <div class="mx-auto max-w-wide px-6 pt-16 sm:px-10 sm:pt-24">
   <div <?= rv() ?>><p class="eyebrow"><?= e($d['about']['title']) ?></p></div>
@@ -16,29 +15,21 @@ $themes = tl($s['themes'] ?? null, $l);
       </div>
 
       <div <?= rv(0.08) ?> class="prose-quiet mt-10 max-w-reading">
-        <?php foreach (tl($s['biography'] ?? null, $l) as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
+        <?php foreach (tl($s['bio_short'] ?? null, $l) ?: tl($s['biography'] ?? null, $l) as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
       </div>
 
-      <?php $st = tl($s['statement'] ?? null, $l); if ($st): ?>
-      <section <?= rv() ?> class="mt-16 max-w-reading border-s border-ink ps-6 sm:ps-8">
-        <h2 class="eyebrow mb-5"><?= e($d['statement']) ?></h2>
-        <div class="prose-quiet"><?php foreach ($st as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+      <?php $cv = $s['cv'] ?? []; foreach ([['education', $s['education'] ?? null], ['exhibitions', $cv['exhibitions'] ?? null], ['publications', $cv['publications'] ?? null], ['awards', $cv['awards'] ?? null]] as [$key, $val]):
+          $list = tl($val, $l); if (!$list) { continue; } ?>
+      <section class="mt-12 max-w-reading border-t border-line pt-5">
+        <h2 class="eyebrow mb-4"><?= e($d['cv'][$key]) ?></h2>
+        <ul class="flex flex-col gap-2"><?php foreach ($list as $item): ?><li class="<?= $fontTitle ?> text-body text-ink"><?= e($item) ?></li><?php endforeach; ?></ul>
       </section>
-      <?php endif; ?>
+      <?php endforeach; ?>
 
-      <?php if ($themes): ?>
-      <div <?= rv() ?> class="mt-14">
-        <div class="rule-clay mb-5"></div>
-        <h2 class="eyebrow mb-5"><?= e($d['about']['themes']) ?></h2>
-        <ul class="flex flex-col gap-2.5">
-          <?php foreach ($themes as $th): ?><li class="<?= $fontTitle ?> text-lede font-light text-ink"><?= e($th) ?></li><?php endforeach; ?>
-        </ul>
-      </div>
-      <?php endif; ?>
-
-      <div <?= rv() ?> class="mt-12 flex flex-wrap gap-x-8 gap-y-3">
-        <a href="<?= e(href("/$l/cv")) ?>" class="action link-quiet"><?= e($d['about']['cv']) ?> <?= $l === 'fa' ? '←' : '→' ?></a>
-        <a href="<?= e(href("/$l/contact")) ?>" class="action-quiet link-quiet"><?= e($d['contact']['title']) ?></a>
+      <div class="mt-12 max-w-reading border-t border-line pt-5">
+        <h2 class="eyebrow mb-2"><?= e($d['files']['downloads']) ?></h2>
+        <?= downloads($l) ?>
+        <a href="<?= e(href("/$l/contact")) ?>" class="action-quiet link-quiet mt-2"><?= e($d['contact']['title']) ?></a>
       </div>
     </div>
 

@@ -13,6 +13,13 @@ foreach ($all as $x) {
 ?>
 <h1 class="sr-only"><?= e(t($s['name'] ?? null, $l)) ?> — <?= e(t($s['role'] ?? null, $l)) ?></h1>
 <?php if ($lead): ?>
-  <script type="application/json" data-lb-items><?= lightbox_json($lead['images'], $l) ?></script>
-  <div class="page-wide"><?= gallery($lead['images'], $l) ?></div>
+  <?php $works = artworks($lead); $year = t($lead['year'] ?? null, $l); $medium = t($lead['medium'] ?? null, $l); ?>
+  <script type="application/json" data-lb-items><?= lightbox_json($works, $l) ?></script>
+  <div class="page-wide home-gallery">
+    <?= gallery($works, $l) ?>
+    <p class="home-project">
+      <a href="<?= e(href("/$l/works/" . $lead['slug'])) ?>" class="action link-quiet"><?= e(t($lead['title'], $l)) ?> <span aria-hidden="true"><?= $l === 'fa' ? '←' : '→' ?></span></a>
+      <span class="caption"><?= e(implode(' · ', array_filter([$year, $medium]))) ?></span>
+    </p>
+  </div>
 <?php endif; ?>

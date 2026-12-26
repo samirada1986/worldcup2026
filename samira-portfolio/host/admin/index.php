@@ -94,6 +94,16 @@ function field_pair(string $name, string $label, mixed $value, string $kind = 't
         . ($help ? '<div class="help">' . e($help) . '</div>' : '') . '</div>';
 }
 
+/** Upload / replace / remove one PDF. $field is the key in the site or project record. */
+function pdf_box(string $action, string $field, string $label, ?string $current): string
+{
+    return '<div class="field" id="' . e($field) . '"><span class="lbl">' . e($label) . '</span>'
+        . ($current ? '<p><a href="../' . e($current) . '" target="_blank" rel="noopener">↗ دیدن فایل فعلی</a></p>' : '<p class="muted">فایلی آپلود نشده؛ دکمه‌ی دانلود روی سایت دیده نمی‌شود.</p>')
+        . '<form method="post" enctype="multipart/form-data" action="' . e($action) . '" class="upload">' . csrf_field() . '<input type="hidden" name="do" value="pdf"><input type="hidden" name="field" value="' . e($field) . '">'
+        . '<input type="file" name="file" accept="application/pdf" aria-label="' . e($label) . '" required> <button class="btn">آپلود PDF</button></form>'
+        . ($current ? post_button($action, 'برداشتن فایل', ['do' => 'pdf_remove', 'field' => $field], 'btn danger small', 'فایل از سایت برداشته شود؟') : '') . '</div>';
+}
+
 function field_text(string $name, string $label, string $value, string $help = '', string $dir = 'ltr', string $type = 'text'): string
 {
     return '<div class="field"><label class="lbl" for="f-' . e($name) . '">' . e($label) . '</label><input id="f-' . e($name) . '" type="' . e($type) . '" name="' . e($name) . '" value="' . e($value) . '" dir="' . e($dir) . '">'
@@ -409,6 +419,16 @@ function page_projects(bool $isPost): void
 function page_project(bool $isPost): void
 {
     $p = project_or_404();
+    if ($isPost && in_array(post('do'), ['pdf', 'pdf_remove'], true)) {
+        $back = url('project', ['slug' => $p['slug']]) . '#pdf';
+        try {
+            $p['pdf'] = post('do') === 'pdf' ? store_pdf($_FILES['file'] ?? null, $p['slug']) : null;
+        } catch (RuntimeException $e) {
+            redirect($back, $e->getMessage(), 'error');
+        }
+        save_project($p);
+        redirect($back, 'ذخیره شد.');
+    }
     if ($isPost) {
         $p['title'] = post_pair('title');
         if ($p['title']['en'] === '' && $p['title']['fa'] === '') {
@@ -419,6 +439,7 @@ function page_project(bool $isPost): void
         $p['medium'] = post_pair('medium');
         $p['intro'] = post_paras('intro');
         $p['statement'] = post_paras('statement');
+        $p['technical'] = post_paras('technical');
         $p['status'] = post('status') === 'ongoing' ? 'ongoing' : 'complete';
         $p['seo'] = ['title' => post_pair('seo_title'), 'description' => post_pair('seo_description')];
         save_project($p);
@@ -435,12 +456,14 @@ function page_project(bool $isPost): void
         . field_pair('medium', 'مدیوم', $p['medium'] ?? null)
         . field_pair('intro', 'معرفی مجموعه', $p['intro'] ?? null, 'paras', 7, 'زیر گالریِ مجموعه نمایش داده می‌شود.')
         . field_pair('statement', 'بیانیه‌ی هنرمند (اختیاری)', $p['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی این مجموعه؛ بعد از عکس‌ها نمایش داده می‌شود. اگر خالی بماند، نمایش داده نمی‌شود.')
+        . field_pair('technical', 'اطلاعات فنی (اختیاری)', $p['technical'] ?? null, 'paras', 4, 'ابعاد، تکنیک، متریال، اطلاعات نسخه (مثلاً تک‌نسخه). فقط اطلاعات واقعی.')
         . '<div class="field"><span class="lbl">وضعیت</span><label class="choice inline-choice"><input type="radio" name="status" value="complete"' . (($p['status'] ?? '') !== 'ongoing' ? ' checked' : '') . '> تمام‌شده</label>'
         . '<label class="choice inline-choice"><input type="radio" name="status" value="ongoing"' . (($p['status'] ?? '') === 'ongoing' ? ' checked' : '') . '> در حال انجام</label></div>'
         . '<h2>برای گوگل و اشتراک‌گذاری (اختیاری)</h2>'
         . field_pair('seo_title', 'عنوان صفحه در گوگل', $p['seo']['title'] ?? null, 'text', 4, 'اگر خالی بماند: «عنوان — سمیرا داداشی».')
         . field_pair('seo_description', 'توضیح کوتاه در گوگل', $p['seo']['description'] ?? null, 'area', 3, 'حدود ۱۵۰ حرف. اگر خالی بماند پاراگراف اول معرفی استفاده می‌شود.')
-        . '<button class="btn">ذخیره</button></form>';
+        . '<button class="btn">ذخیره</button></form>'
+        . pdf_box(url('project', ['slug' => $p['slug']]), 'pdf', 'PDF مجموعه (اختیاری)', $p['pdf'] ?? null);
     page('تنظیمات مجموعه', $html);
 }
 
@@ -576,6 +599,7 @@ function page_photo(bool $isPost): void
         $im['alt'] = post_pair('alt');
         $im['caption'] = post_pair('caption');
         $im['text'] = post_paras('text');
+        $im['install'] = post('install') === '1';
         $p['images'][$i] = $im;
         if (post('cover') === '1' && ($im['type'] ?? '') !== 'video') {
             $p['cover'] = $im['src'];
@@ -592,6 +616,7 @@ function page_photo(bool $isPost): void
         . field_pair('alt', 'توضیح برای نابینایان و گوگل', $im['alt'] ?? null, 'area', 2, 'آن‌چه در عکس دیده می‌شود، در یک جمله. روی سایت نمایش داده نمی‌شود؛ صفحه‌خوان‌ها و گوگل آن را می‌خوانند.')
         . field_pair('caption', 'کپشن (زیر عکس)', $im['caption'] ?? null, 'text', 4, 'اختیاری. اگر خالی بماند فقط شماره‌ی عکس نمایش داده می‌شود.')
         . field_pair('text', 'یادداشت کنار عکس', $im['text'] ?? null, 'paras', 4, 'اختیاری. زیر گالری نمایش داده می‌شود، از همین عکس تا یادداشت بعدی.')
+        . '<div class="field"><label class="choice inline-choice"><input type="checkbox" name="install" value="1"' . (!empty($im['install']) ? ' checked' : '') . '> این عکس «نمای چیدمان» است (جدا از گالری نمایش داده می‌شود)</label></div>'
         . '<div class="field"><label class="choice inline-choice"><input type="checkbox" name="cover" value="1"' . ($im['src'] === ($p['cover'] ?? '') ? ' checked disabled' : '') . '> کاور مجموعه باشد</label></div>'
         . '<button class="btn" name="then" value="list">ذخیره</button> '
         . ($hasNext ? '<button class="btn ghost" name="then" value="next">ذخیره و عکس بعدی ←</button>' : '')
@@ -620,6 +645,16 @@ function page_site(bool $isPost): void
             save_data(DATA_DIR . '/site.json', $s);
             redirect(url('site') . '#portrait', 'پرتره از صفحه‌ی «درباره» برداشته شد.');
         }
+        if (in_array(post('do'), ['pdf', 'pdf_remove'], true)) {
+            $field = post('field') === 'portfolio_pdf' ? 'portfolio_pdf' : 'cv_pdf';
+            try {
+                $s[$field] = post('do') === 'pdf' ? store_pdf($_FILES['file'] ?? null, $field === 'cv_pdf' ? 'samira-dadashi-cv' : 'samira-dadashi-portfolio') : null;
+            } catch (RuntimeException $e) {
+                redirect(url('site') . '#' . $field, $e->getMessage(), 'error');
+            }
+            save_data(DATA_DIR . '/site.json', $s);
+            redirect(url('site') . '#' . $field, 'ذخیره شد.');
+        }
         $email = post('email');
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             redirect(url('site'), 'ایمیل درست نیست.', 'error');
@@ -640,6 +675,8 @@ function page_site(bool $isPost): void
         }
         $s['biography'] = post_paras('biography');
         $s['statement'] = post_paras('statement');
+        $s['research'] = post_paras('research');
+        $s['bio_short'] = post_paras('bio_short');
         $s['themes'] = post_lines('themes');
         $s['email'] = $email;
         $s['instagram'] = ltrim(preg_replace('#^https?://(www\.)?instagram\.com/#i', '', trim(post('instagram'), '/ ')), '@');
@@ -658,8 +695,11 @@ function page_site(bool $isPost): void
         . field_pair('location', 'شهر', $s['location'] ?? null)
         . '<h2>صفحه‌ی «درباره»</h2>'
         . field_pair('biography', 'بیوگرافی', $s['biography'] ?? null, 'paras', 10, 'در صفحه‌ی «درباره» نمایش داده می‌شود.')
-        . field_pair('statement', 'بیانیه‌ی هنرمند (اختیاری)', $s['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی کارش. اگر پر شود، پاراگراف اولش در صفحه‌ی اول و کل متن در صفحه‌ی «درباره» نمایش داده می‌شود؛ اگر خالی بماند، صفحه‌ی اول پاراگراف اول بیوگرافی را نشان می‌دهد.')
-        . field_pair('themes', 'محورهای کار', $s['themes'] ?? null, 'lines', 5)
+        . field_pair('bio_short', 'بیوگرافی کوتاه (۸۰ تا ۱۲۰ کلمه، اختیاری)', $s['bio_short'] ?? null, 'paras', 6, 'اگر پر شود، در «درباره» به‌جای بیوگرافی بلند می‌آید؛ بیوگرافی بلند در رزومه می‌ماند.')
+        . '<h2>صفحه‌ی «مسیر هنری» (Practice)</h2>'
+        . field_pair('statement', 'بیانیه‌ی هنرمند', $s['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی کارش. اگر خالی بماند نمایش داده نمی‌شود.')
+        . field_pair('themes', 'حوزه‌های پژوهش', $s['themes'] ?? null, 'lines', 5)
+        . field_pair('research', 'پژوهش و روند کار (اختیاری)', $s['research'] ?? null, 'paras', 8, 'گزیده و منسجم. یادداشت‌های منتشرشده هم خودکار در همین صفحه فهرست می‌شوند.')
         . ($portrait ? field_pair('portrait_alt', 'توضیح پرتره (برای نابینایان)', $portrait['alt'] ?? null, 'text') : '')
         . '<h2>متن‌های کوتاه صفحه‌ها</h2>'
         . field_pair('home_lede', 'جمله‌ی صفحه‌ی اول (زیر نام)', $s['home_lede'] ?? null, 'area', 2)
@@ -681,7 +721,10 @@ function page_site(bool $isPost): void
         . '<h2 id="portrait">پرتره</h2><div class="portrait">' . ($portrait ? '<img src="../' . e($portrait['sm'] ?? $portrait['src']) . '" alt="">' : '<p class="muted">پرتره‌ای نیست.</p>') . '</div>'
         . '<form method="post" enctype="multipart/form-data" action="' . e(url('site')) . '" class="upload">' . csrf_field() . '<input type="hidden" name="do" value="portrait">'
         . '<label class="lbl" for="portrait-file">عکس تازه</label><input id="portrait-file" type="file" name="portrait" accept="image/jpeg,image/png,image/webp" required> <button class="btn">جایگزین شود</button></form>'
-        . ($portrait ? post_button(url('site'), 'برداشتن پرتره', ['do' => 'portrait_remove'], 'btn danger small', 'پرتره از صفحه‌ی «درباره» برداشته شود؟') : '');
+        . ($portrait ? post_button(url('site'), 'برداشتن پرتره', ['do' => 'portrait_remove'], 'btn danger small', 'پرتره از صفحه‌ی «درباره» برداشته شود؟') : '')
+        . '<h2>فایل‌های دانلودی</h2>'
+        . pdf_box(url('site'), 'cv_pdf', 'رزومه (PDF)', $s['cv_pdf'] ?? null)
+        . pdf_box(url('site'), 'portfolio_pdf', 'منتخب آثار (PDF)', $s['portfolio_pdf'] ?? null);
     page('متن‌های سایت', $html);
 }
 

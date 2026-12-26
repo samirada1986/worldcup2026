@@ -11,7 +11,9 @@ function dict(string $l): array
 {
     static $d = [
         'en' => [
-            'nav' => ['works' => 'Works', 'about' => 'About', 'journal' => 'Journal', 'cv' => 'CV', 'contact' => 'Contact'],
+            'practice' => ['title' => 'Practice', 'interests' => 'Research interests', 'research' => 'Research & process', 'notes' => 'Notes'],
+            'files' => ['cv' => 'CV (PDF)', 'portfolio' => 'Selected portfolio (PDF)', 'project' => 'Project PDF', 'downloads' => 'Downloads', 'form' => 'Send a message here', 'read' => 'Read statement', 'technical' => 'Technical information', 'installation' => 'Installation views'],
+            'nav' => ['works' => 'Works', 'practice' => 'Practice', 'about' => 'About', 'journal' => 'Journal', 'cv' => 'CV', 'contact' => 'Contact'],
             'skip' => 'Skip to content', 'menu' => 'Menu', 'close' => 'Close',
             'theme' => ['dark' => 'Dark', 'light' => 'Light', 'label' => 'Switch to %s theme'],
             'video' => ['film' => 'Film', 'play' => 'Play', 'pause' => 'Pause', 'full' => 'Full screen'],
@@ -36,7 +38,9 @@ function dict(string $l): array
             'notfound' => 'This page could not be found.', 'home_link' => 'Home',
         ],
         'fa' => [
-            'nav' => ['works' => 'آثار', 'about' => 'درباره', 'journal' => 'یادداشت‌ها', 'cv' => 'رزومه', 'contact' => 'تماس'],
+            'practice' => ['title' => 'مسیر هنری', 'interests' => 'حوزه‌های پژوهش', 'research' => 'پژوهش و روند کار', 'notes' => 'یادداشت‌ها'],
+            'files' => ['cv' => 'رزومه (PDF)', 'portfolio' => 'منتخب آثار (PDF)', 'project' => 'PDF مجموعه', 'downloads' => 'دریافت فایل‌ها', 'form' => 'ارسال پیام از همین‌جا', 'read' => 'خواندن بیانیه', 'technical' => 'اطلاعات فنی', 'installation' => 'نمای چیدمان'],
+            'nav' => ['works' => 'آثار', 'practice' => 'مسیر هنری', 'about' => 'درباره', 'journal' => 'یادداشت‌ها', 'cv' => 'رزومه', 'contact' => 'تماس'],
             'skip' => 'رفتن به محتوا', 'menu' => 'فهرست', 'close' => 'بستن',
             'theme' => ['dark' => 'تیره', 'light' => 'روشن', 'label' => 'رفتن به حالت %s'],
             'video' => ['film' => 'ویدیو', 'play' => 'پخش', 'pause' => 'توقف', 'full' => 'تمام‌صفحه'],

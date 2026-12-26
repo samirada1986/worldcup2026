@@ -28,9 +28,15 @@ $field = 'w-full border-b border-line bg-transparent py-3 font-sans text-body te
         <?php endif; ?>
         <div><dt class="eyebrow mb-2"><?= e($c['location']) ?></dt><dd class="<?= $fontTitle ?> text-lede text-ink"><?= e(t($s['location'] ?? null, $l)) ?></dd></div>
       </dl>
+      <div class="mt-10 border-t border-line pt-5">
+        <h2 class="eyebrow mb-2"><?= e($d['files']['downloads']) ?></h2>
+        <?= downloads($l) ?>
+      </div>
     </div>
 
-    <div <?= rv(0.1) ?> id="form" class="scroll-mt-28">
+    <details id="form" class="scroll-mt-28"<?= $status ? ' open' : '' ?>>
+      <summary class="action cursor-pointer"><?= e($d['files']['form']) ?></summary>
+      <div class="pt-6">
       <?php if ($status === 'ok'): ?>
         <p role="status" class="<?= $fontTitle ?> text-lede text-ink"><?= e($c['sent']) ?></p>
       <?php else: ?>
@@ -55,6 +61,7 @@ $field = 'w-full border-b border-line bg-transparent py-3 font-sans text-body te
           </div>
         </form>
       <?php endif; ?>
-    </div>
+      </div>
+    </details>
   </div>
 </div>

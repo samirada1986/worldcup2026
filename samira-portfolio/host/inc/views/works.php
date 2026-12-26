@@ -10,18 +10,18 @@ $arrow = $l === 'fa' ? '←' : '→';
     <?php if (t($s['works_intro'] ?? null, $l) !== ''): ?><p class="caption max-w-reading"><?= e(t($s['works_intro'], $l)) ?></p><?php endif; ?>
   </div>
 
-  <ul class="mt-10 grid gap-x-8 gap-y-14 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); ?>
+  <ul class="mt-10 grid gap-x-8 gap-y-14 border-t border-line pt-10 <?= count($projects) > 1 ? 'sm:grid-cols-2' : 'max-w-3xl' ?>">
+    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); $on = ($p['status'] ?? '') === 'ongoing' && !preg_match('/ongoing|ادامه/iu', $year) ? $d['works']['ongoing'] : ''; ?>
       <li>
         <a href="<?= e(href("/$l/works/" . $p['slug'])) ?>" class="group block">
           <span class="work-cell">
-            <?= img($c, t($c['alt'] ?? null, $l), '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 32vw', 'transition-opacity duration-500 group-hover:opacity-85', $k === 0) ?>
+            <?= img($c, t($c['alt'] ?? null, $l), '(max-width: 640px) 100vw, 46vw', 'transition-opacity duration-500 group-hover:opacity-85', $k === 0) ?>
           </span>
           <span class="mt-4 flex items-baseline gap-4 border-t border-line pt-3">
             <span class="caption tabular-nums text-stone-light"><?= plate_no($k, $l) ?></span>
             <span>
               <span class="<?= $fontTitle ?> block text-lede text-ink"><?= e(t($p['title'], $l)) ?></span>
-              <span class="caption block"><?= e(implode(' · ', array_filter([$year, sprintf($d['home']['photos'], num(count($p['images']), $l))]))) ?></span>
+              <span class="caption block"><?= e(implode(' · ', array_filter([$on, $year, $medium, sprintf($d['home']['photos'], num(count(artworks($p)), $l))]))) ?></span>
             </span>
           </span>
         </a>

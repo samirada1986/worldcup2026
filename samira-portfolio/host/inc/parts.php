@@ -6,6 +6,21 @@ if (!defined('SAMIRA')) {
     exit;
 }
 
+/** CV and portfolio downloads. Without an uploaded CV, the printable CV page stands in. */
+function downloads(string $l): string
+{
+    $s = site_data();
+    $f = dict($l)['files'];
+    $cv = pdf_url($s['cv_pdf'] ?? null);
+    $h = '<div class="flex flex-wrap gap-x-8 gap-y-1">';
+    $h .= $cv ? '<a class="action link-quiet" href="' . e($cv) . '" download>' . e($f['cv']) . ' <span aria-hidden="true">↓</span></a>'
+              : '<a class="action link-quiet" href="' . e(href("/$l/cv")) . '">' . e(dict($l)['cv']['title']) . '</a>';
+    if ($pf = pdf_url($s['portfolio_pdf'] ?? null)) {
+        $h .= '<a class="action link-quiet" href="' . e($pf) . '" download>' . e($f['portfolio']) . ' <span aria-hidden="true">↓</span></a>';
+    }
+    return $h . '</div>';
+}
+
 /**
  * A film in the sequence: silent and looping while it is on screen (unless motion is reduced),
  * always with a visible Play/Pause control and a full-screen view with sound and controls.

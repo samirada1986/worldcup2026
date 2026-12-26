@@ -136,6 +136,11 @@
       var nx = lis[(cur + 1) % lis.length].querySelector('img');
       if (nx) nx.loading = 'eager';
     };
+    // The address remembers the photograph, so Back, reload and the language switch return to it.
+    var remember = function () {
+      if (location.hash && !/^#plate-/.test(location.hash)) return;
+      try { history.replaceState(history.state, '', cur ? '#plate-' + (cur + 1) : location.pathname + location.search); } catch (e) {}
+    };
     var paintView = function (v) {
       g.setAttribute('data-view', v);
       viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-g-view') === v)); });
@@ -149,7 +154,7 @@
     };
     var setView = function (v) {
       if (g.getAttribute('data-view') === v) return;
-      try { history.pushState(null, '', v === 'index' ? '#index' : location.pathname + location.search); } catch (e) {}
+      try { history.pushState(null, '', v === 'index' ? '#index' : (cur ? '#plate-' + (cur + 1) : location.pathname + location.search)); } catch (e) {}
       paintView(v);
     };
     g.classList.add('is-live');
@@ -159,7 +164,7 @@
     window.addEventListener('popstate', fromHash);
     viewBtns.forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-g-view')); }); });
     g.querySelectorAll('[data-g-step]').forEach(function (b) {
-      b.addEventListener('click', function () { setView('single'); show(cur + +b.getAttribute('data-g-step')); });
+      b.addEventListener('click', function () { setView('single'); show(cur + +b.getAttribute('data-g-step')); remember(); });
     });
     // In the index, choosing a work shows it large; full screen is one more press.
     g.addEventListener('click', function (e) {
@@ -179,6 +184,7 @@
       if (r.bottom < 0 || r.top > window.innerHeight) return;
       e.preventDefault();
       show(cur + ((e.key === 'ArrowRight') !== rtl ? 1 : -1));
+      remember();
     });
     var stage = g.querySelector('[data-g-stage]'), x = null, swiped = false;
     stage.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; swiped = false; }, { passive: true });
@@ -186,9 +192,17 @@
       if (x === null || g.getAttribute('data-view') !== 'single') return;
       var dx = e.changedTouches[0].clientX - x;
       x = null;
-      if (Math.abs(dx) > 45) { swiped = true; show(cur + ((dx < 0) !== rtl ? 1 : -1)); }
+      if (Math.abs(dx) > 45) { swiped = true; show(cur + ((dx < 0) !== rtl ? 1 : -1)); remember(); }
     }, { passive: true });
     stage.addEventListener('click', function (e) { if (swiped) { swiped = false; e.stopPropagation(); } }, true);
+  });
+
+  /* The other language opens on the same page and the same photograph. */
+  doc.querySelectorAll('a[data-locale]').forEach(function (a) {
+    a.addEventListener('click', function () { if (location.hash) a.hash = location.hash; });
+  });
+  doc.querySelectorAll('[data-open]').forEach(function (a) {
+    a.addEventListener('click', function () { var t = doc.getElementById(a.getAttribute('data-open')); if (t) t.open = true; });
   });
 
   /* ── Viewer ── */

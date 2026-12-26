@@ -4,7 +4,8 @@ $s = site_data();
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $arrow = $l === 'fa' ? '←' : '→';
 $back = $l === 'fa' ? '→' : '←';
-$images = $p['images'];
+$images = artworks($p);
+$views = installation_views($p);
 $base = href("/$l/works/" . $p['slug']);
 $intro = tl($p['intro'] ?? null, $l);
 $year = t($p['year'] ?? null, $l);
@@ -32,7 +33,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
       <h1 class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e(t($p['title'], $l)) ?></h1>
       <p class="caption mt-1"><?= e(implode(' · ', array_filter([($p['status'] ?? '') === 'ongoing' ? $d['works']['ongoing'] : t($p['kicker'] ?? null, $l), $year, $medium]))) ?></p>
     </div>
-    <?php if ($next): ?><a href="<?= e(href("/$l/works/" . $next['slug'])) ?>" class="action-quiet link-quiet"><?= e(t($next['title'], $l)) ?> <span aria-hidden="true"><?= $arrow ?></span></a><?php endif; ?>
+    <?php if (tl($p['statement'] ?? null, $l)): ?><a href="#statement" data-open="statement" class="action link-quiet"><?= e($d['files']['read']) ?></a><?php endif; ?>
   </header>
 
   <?= gallery($images, $l) ?>
@@ -45,9 +46,30 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   <?php endif; ?>
 
   <?php $st = tl($p['statement'] ?? null, $l); if ($st): ?>
-  <section <?= rv() ?> class="mt-20 grid gap-6 border-t border-line pt-10 lg:grid-cols-12 lg:gap-12">
-    <h2 class="eyebrow lg:col-span-4"><?= e($d['statement']) ?></h2>
-    <div class="prose-quiet max-w-reading lg:col-span-7 lg:col-start-6"><?php foreach ($st as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+  <details id="statement" class="mt-12 scroll-mt-8 border-t border-line pt-4">
+    <summary class="action cursor-pointer"><?= e($d['statement']) ?></summary>
+    <div class="prose-quiet max-w-reading py-6 lg:ms-[41.6%]"><?php foreach ($st as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+  </details>
+  <?php endif; ?>
+
+  <?php if ($views): ?>
+  <section class="mt-20 border-t border-line pt-10">
+    <h2 class="eyebrow mb-8"><?= e($d['files']['installation']) ?></h2>
+    <ul class="grid gap-8 sm:grid-cols-2">
+      <?php foreach ($views as $im): $cap = t($im['caption'] ?? null, $l); ?>
+        <li><figure style="max-width:<?= (int)$im['w'] ?>px"><?= img($im, t($im['alt'] ?? null, $l), '(max-width:640px) 100vw, 46vw') ?><?php if ($cap !== ''): ?><figcaption class="caption mt-3"><?= e($cap) ?></figcaption><?php endif; ?></figure></li>
+      <?php endforeach; ?>
+    </ul>
+  </section>
+  <?php endif; ?>
+
+  <?php $tech = tl($p['technical'] ?? null, $l); $pdf = pdf_url($p['pdf'] ?? null); if ($tech || $pdf): ?>
+  <section class="mt-20 grid gap-6 border-t border-line pt-10 lg:grid-cols-12 lg:gap-12">
+    <h2 class="eyebrow lg:col-span-4"><?= e($d['files']['technical']) ?></h2>
+    <div class="max-w-reading lg:col-span-7 lg:col-start-6">
+      <?php if ($tech): ?><div class="prose-quiet"><?php foreach ($tech as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div><?php endif; ?>
+      <?php if ($pdf): ?><a href="<?= e($pdf) ?>" download class="action link-quiet mt-3"><?= e($d['files']['project']) ?> <span aria-hidden="true">↓</span></a><?php endif; ?>
+    </div>
   </section>
   <?php endif; ?>
 

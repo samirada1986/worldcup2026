@@ -373,13 +373,38 @@ function view(string $name, array $vars = []): string
 
 function nav_items(string $l, array $d): array
 {
-    $items = [[$d['nav']['works'], "/$l/works"], [$d['nav']['about'], "/$l/about"]];
-    if (notes()) {
-        $items[] = [$d['nav']['journal'], "/$l/journal"];
+    $items = [[$d['nav']['works'], "/$l/works"]];
+    if (has_practice($l)) {
+        $items[] = [$d['nav']['practice'], "/$l/practice"];
     }
-    $items[] = [$d['nav']['cv'], "/$l/cv"];
+    $items[] = [$d['nav']['about'], "/$l/about"];
     $items[] = [$d['nav']['contact'], "/$l/contact"];
     return $items;
+}
+
+/** The Practice page exists only when there is something to show on it. */
+function has_practice(string $l): bool
+{
+    $s = site_data();
+    return (bool)(tl($s['statement'] ?? null, $l) || tl($s['research'] ?? null, $l) || tl($s['themes'] ?? null, $l) || notes());
+}
+
+/** A project's works, without the photographs marked as installation views. */
+function artworks(array $p): array
+{
+    return array_values(array_filter($p['images'] ?? [], static fn($im) => empty($im['install'])));
+}
+
+/** Photographs of the work as exhibited. */
+function installation_views(array $p): array
+{
+    return array_values(array_filter($p['images'] ?? [], static fn($im) => !empty($im['install']) && !is_video($im)));
+}
+
+/** A downloadable PDF uploaded in the admin, or null when there is none. */
+function pdf_url(?string $rel): ?string
+{
+    return $rel && is_file(ROOT . '/' . $rel) ? asset($rel) : null;
 }
 
 /** Data for the photograph viewer, embedded once per page. */

@@ -417,6 +417,30 @@ function store_upload(array $file, string $folder): array
  * A film is stored exactly as uploaded (no re-encoding on a shared host). Its pixel size comes from the
  * browser, which reads it before the upload (admin.js); 16:9 is assumed when that is missing.
  */
+/** A PDF to download (CV, portfolio, project). Stored under media/u/files with a random suffix. */
+function store_pdf(?array $file, string $base): string
+{
+    $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        throw new RuntimeException($err === UPLOAD_ERR_INI_SIZE ? 'حجم فایل از حد مجاز هاست بیشتر است.' : 'فایلی آپلود نشد.');
+    }
+    if ((new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) !== 'application/pdf') {
+        throw new RuntimeException('فقط فایل PDF پذیرفته می‌شود.');
+    }
+    if ($file['size'] > 30 * 1048576) {
+        throw new RuntimeException('حجم PDF بیشتر از ۳۰ مگابایت است.');
+    }
+    $dir = UPLOAD_DIR . '/files';
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+        throw new RuntimeException('پوشه‌ی media/u ساخته نشد.');
+    }
+    $name = (preg_replace('/[^a-z0-9-]/', '', $base) ?: 'file') . '-' . bin2hex(random_bytes(3)) . '.pdf';
+    if (!move_uploaded_file($file['tmp_name'], "$dir/$name")) {
+        throw new RuntimeException('فایل ذخیره نشد.');
+    }
+    return "media/u/files/$name";
+}
+
 function store_video(array $file, string $folder, string $mime): array
 {
     if ($file['size'] > MAX_VIDEO_MB * 1048576) {

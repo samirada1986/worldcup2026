@@ -106,6 +106,13 @@ function dispatch(): void
             render($l, 'about', [], ['title' => dict($l)['about']['title'], 'description' => tl(site_data()['biography'] ?? null, $l)[0] ?? '',
                                      'canonical' => "/$l/about"]);
             return;
+        case 'practice':
+            if ($slug !== '' || !has_practice($l)) {
+                break;
+            }
+            render($l, 'practice', [], ['title' => dict($l)['practice']['title'], 'canonical' => "/$l/practice",
+                                        'description' => tl(site_data()['statement'] ?? null, $l)[0] ?? '']);
+            return;
         case 'cv':
             if ($slug !== '') {
                 break;
@@ -165,6 +172,9 @@ function sitemap(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
     $paths = ['', '/works', '/about'];
+    if (has_practice('en')) {
+        $paths[] = '/practice';
+    }
     if (notes()) {
         $paths[] = '/journal';
     }

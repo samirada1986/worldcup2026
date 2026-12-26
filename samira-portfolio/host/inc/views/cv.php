@@ -23,7 +23,8 @@ $ig = instagram_handle();
       <h1 class="<?= $font ?> mt-4 text-display-md font-light text-ink"><?= e(t($s['name'] ?? null, $l)) ?></h1>
       <p class="mt-2 font-serif text-body text-stone"><?= e(t($s['role'] ?? null, $l)) ?> · <?= e($c['based']) ?></p>
     </div>
-    <button type="button" data-print class="action link-quiet w-fit print:hidden"><?= e($c['download']) ?> ↓</button>
+    <?php if ($file = pdf_url($s['cv_pdf'] ?? null)): ?><a href="<?= e($file) ?>" download class="action link-quiet w-fit print:hidden"><?= e($c['download']) ?> ↓</a>
+    <?php else: ?><button type="button" data-print class="action link-quiet w-fit print:hidden"><?= e($c['download']) ?> ↓</button><?php endif; ?>
   </div>
 
   <div class="mt-4">
