@@ -9,7 +9,7 @@ $field = 'w-full border-b border-line bg-transparent py-3 font-sans text-body te
 <div class="mx-auto max-w-wide px-6 pt-16 sm:px-10 sm:pt-24">
   <div <?= rv() ?> class="max-w-3xl">
     <p class="eyebrow"><?= e($c['title']) ?></p>
-    <h1 class="<?= $fontTitle ?> mt-4 text-display-lg font-light text-ink"><?= e($c['title']) ?></h1>
+    <h1 class="<?= $fontTitle ?> mt-4 text-display-md font-light text-ink"><?= e($c['title']) ?></h1>
     <?php if (t($s['contact_intro'] ?? null, $l) !== ''): ?>
       <p class="prose-quiet mt-6 max-w-reading"><span class="font-serif text-stone"><?= e(t($s['contact_intro'], $l)) ?></span></p>
     <?php endif; ?>

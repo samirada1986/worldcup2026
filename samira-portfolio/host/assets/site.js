@@ -16,7 +16,7 @@
   /* Theme: black or white. The choice is kept in a cookie so the server renders it without a flash. */
   var root = doc.documentElement;
   var sys = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var current = function () { return root.getAttribute('data-theme') || (sys && sys.matches ? 'dark' : 'light'); };
+  var current = function () { return root.getAttribute('data-theme') || 'dark'; };
   var themeBtns = doc.querySelectorAll('[data-theme-toggle]');
   var paintThemeBtns = function () {
     var next = current() === 'dark' ? 'light' : 'dark';
@@ -113,6 +113,84 @@
     paint();
   });
 
+  /* ── Gallery: one work at a time, or a uniform index ── */
+  var viewerOpen = function () { var d = doc.querySelector('[role=dialog][aria-modal]'); return d && d.style.display !== 'none'; };
+  doc.querySelectorAll('[data-gallery]').forEach(function (g) {
+    var lis = g.querySelectorAll('.g-item');
+    if (!lis.length) return;
+    var notes = g.querySelectorAll('.g-note');
+    var countEl = g.querySelector('[data-g-count]');
+    var viewBtns = g.querySelectorAll('[data-g-view]');
+    var cur = 0;
+    var two = function (n) { var s = n < 10 ? '0' + n : String(n); return rtl ? s.replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : s; };
+    var show = function (i) {
+      cur = (i + lis.length) % lis.length;
+      lis.forEach(function (li, k) {
+        li.classList.toggle('is-on', k === cur);
+        if (k !== cur) { var v = li.querySelector('video'); if (v) v.pause(); }
+      });
+      var from = null;
+      notes.forEach(function (n) { if (+n.getAttribute('data-from') <= cur) from = n; });
+      notes.forEach(function (n) { n.classList.toggle('is-on', n === from); });
+      countEl.textContent = two(cur + 1) + g.getAttribute('data-of') + two(lis.length);
+      var nx = lis[(cur + 1) % lis.length].querySelector('img');
+      if (nx) nx.loading = 'eager';
+    };
+    var paintView = function (v) {
+      g.setAttribute('data-view', v);
+      viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-g-view') === v)); });
+      if (v === 'index') lis.forEach(function (li) { var im = li.querySelector('img'); if (im) { im.loading = 'eager'; im.sizes = '(max-width: 760px) 50vw, 24vw'; } });
+      else lis.forEach(function (li) { var im = li.querySelector('img'); if (im) im.sizes = '(max-width: 760px) 100vw, 76vw'; });
+    };
+    var fromHash = function () {
+      var m = /^#plate-(\d+)$/.exec(location.hash);
+      if (m && lis[m[1] - 1]) show(m[1] - 1);
+      paintView(location.hash === '#index' ? 'index' : 'single');
+    };
+    var setView = function (v) {
+      if (g.getAttribute('data-view') === v) return;
+      try { history.pushState(null, '', v === 'index' ? '#index' : location.pathname + location.search); } catch (e) {}
+      paintView(v);
+    };
+    g.classList.add('is-live');
+    g.querySelector('[data-g-bar]').hidden = false;
+    show(0);
+    fromHash();
+    window.addEventListener('popstate', fromHash);
+    viewBtns.forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-g-view')); }); });
+    g.querySelectorAll('[data-g-step]').forEach(function (b) {
+      b.addEventListener('click', function () { setView('single'); show(cur + +b.getAttribute('data-g-step')); });
+    });
+    // In the index, choosing a work shows it large; full screen is one more press.
+    g.addEventListener('click', function (e) {
+      if (g.getAttribute('data-view') !== 'index') return;
+      var li = e.target.closest('.g-item');
+      if (!li) return;
+      e.preventDefault(); e.stopPropagation();
+      show(+li.getAttribute('data-i'));
+      setView('single');
+      viewBtns[0].focus({ preventScroll: true });
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || viewerOpen() || g.getAttribute('data-view') !== 'single') return;
+      if (e.target.closest && e.target.closest('input, textarea, select, video')) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var r = g.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      e.preventDefault();
+      show(cur + ((e.key === 'ArrowRight') !== rtl ? 1 : -1));
+    });
+    var stage = g.querySelector('[data-g-stage]'), x = null, swiped = false;
+    stage.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; swiped = false; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x === null || g.getAttribute('data-view') !== 'single') return;
+      var dx = e.changedTouches[0].clientX - x;
+      x = null;
+      if (Math.abs(dx) > 45) { swiped = true; show(cur + ((dx < 0) !== rtl ? 1 : -1)); }
+    }, { passive: true });
+    stage.addEventListener('click', function (e) { if (swiped) { swiped = false; e.stopPropagation(); } }, true);
+  });
+
   /* ── Viewer ── */
   var itemsEl = doc.querySelector('[data-lb-items]');
   if (!itemsEl) return;
@@ -133,20 +211,20 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.className = 'fixed inset-0 z-[100] flex flex-col opacity-0 transition-opacity duration-300';
-    box.style.backgroundColor = 'rgb(8 8 8 / 0.98)';
+    box.style.backgroundColor = 'rgb(16 16 16 / 0.98)';
     box.innerHTML =
-      '<div class="flex items-center justify-between px-5 py-4 text-paper/70">' +
+      '<div class="flex items-center justify-between px-5 py-4 text-[#f2f1ed]/70">' +
         '<span data-count aria-live="polite" class="font-sans text-caption tabular-nums tracking-[0.18em]"></span>' +
-        '<button type="button" data-close class="flex min-h-11 items-center font-sans text-caption uppercase tracking-[0.18em] text-paper/70 transition-colors hover:text-paper"></button>' +
+        '<button type="button" data-close class="flex min-h-11 items-center font-sans text-caption uppercase tracking-[0.18em] text-[#f2f1ed]/70 transition-colors hover:text-[#f2f1ed]"></button>' +
       '</div>' +
       '<div data-stage class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4 sm:px-16">' +
         (items.length > 1
-          ? '<button type="button" data-prev class="absolute start-1 z-10 flex h-11 w-11 items-center justify-center text-paper/60 transition-colors hover:text-paper sm:start-4">' + chevron('M15 18l-6-6 6-6') + '</button>' +
-            '<button type="button" data-next class="absolute end-1 z-10 flex h-11 w-11 items-center justify-center text-paper/60 transition-colors hover:text-paper sm:end-4">' + chevron('M9 6l6 6-6 6') + '</button>'
+          ? '<button type="button" data-prev class="absolute start-1 z-10 flex h-11 w-11 items-center justify-center text-[#f2f1ed]/60 transition-colors hover:text-[#f2f1ed] sm:start-4">' + chevron('M15 18l-6-6 6-6') + '</button>' +
+            '<button type="button" data-next class="absolute end-1 z-10 flex h-11 w-11 items-center justify-center text-[#f2f1ed]/60 transition-colors hover:text-[#f2f1ed] sm:end-4">' + chevron('M9 6l6 6-6 6') + '</button>'
           : '') +
         '<figure class="flex max-h-full flex-col items-center"><img alt="" class="max-h-[76vh] w-auto max-w-full object-contain">' +
         '<video controls playsinline preload="metadata" class="max-h-[76vh] w-auto max-w-full" style="display:none"></video>' +
-        '<figcaption class="caption mt-4 text-center text-paper/55"></figcaption></figure>' +
+        '<figcaption class="caption mt-4 text-center text-[#f2f1ed]/55"></figcaption></figure>' +
       '</div>';
     doc.body.appendChild(box);
     img = box.querySelector('img');
@@ -192,7 +270,7 @@
     img.parentNode.style.maxWidth = it.w + 'px';
     cap.textContent = it.caption || '';
     cap.hidden = !it.caption;
-    count.textContent = pad(index + 1) + ' / ' + pad(items.length);
+    count.textContent = pad(index + 1) + (rtl ? ' از ' : ' / ') + pad(items.length);
     box.setAttribute('aria-label', it.alt);
     var nx = items[(index + 1) % items.length];
     if (items.length > 1 && nx.type !== 'video') warm.src = nx.src;

@@ -284,39 +284,6 @@ function cover_index(array $p): int
     return $first ?? 0;
 }
 
-/**
- * Up to $n photographs for the home page, drawn across the work rather than from one project:
- * every project's cover first, then evenly spaced plates from the featured project.
- * Each entry: [image, project, index in the project].
- */
-function home_plates(int $n = 3): array
-{
-    $out = [];
-    $seen = [];
-    $add = static function (array $p, int $i) use (&$out, &$seen, $n) {
-        $im = $p['images'][$i] ?? null;
-        if (!$im || is_video($im) || isset($seen[$im['src']]) || count($out) >= $n) {
-            return;
-        }
-        $seen[$im['src']] = true;
-        $out[] = [$im, $p, $i];
-    };
-    foreach (projects() as $p) {
-        $add($p, cover_index($p));
-    }
-    if (($f = featured_project()) && count($out) < $n) {
-        $keys = array_keys(stills($f['images']));
-        $step = max(1, intdiv(count($keys), $n));
-        for ($k = $step; $k < count($keys) && count($out) < $n; $k += $step) {
-            $add($f, $keys[$k]);
-        }
-        foreach ($keys as $k) {
-            $add($f, $k);
-        }
-    }
-    return $out;
-}
-
 /** Published journal notes, newest first. */
 function notes(): array
 {

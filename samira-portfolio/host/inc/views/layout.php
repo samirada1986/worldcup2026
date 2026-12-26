@@ -19,6 +19,7 @@ $isActive = static fn(string $h) => $path === $h || str_starts_with($path, $h . 
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $ig = instagram_handle();
 $year = date('Y');
+$isHome = $path === "/$l";
 $theme = in_array($_COOKIE['theme'] ?? '', ['light', 'dark'], true) ? $_COOKIE['theme'] : '';
 $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-toggle data-dark="' . e($d['theme']['dark']) . '" data-light="' . e($d['theme']['light']) . '" data-label="' . e($d['theme']['label']) . '" class="' . $cls . '"></button>';
 ?><!DOCTYPE html>
@@ -64,11 +65,11 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
 <body class="<?= $l === 'fa' ? 'font-fa' : 'font-sans' ?>">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-paper focus:px-4 focus:py-2 focus:text-ui"><?= e($d['skip']) ?></a>
 
-<header data-header data-scrolled="false" class="group/h relative z-50 bg-paper md:sticky md:top-0 transition-colors duration-500">
-  <div class="mx-auto flex max-w-wide items-center justify-between border-b border-transparent px-6 py-5 transition-[padding,border-color] duration-500 group-data-[scrolled=true]/h:border-line/70 group-data-[scrolled=true]/h:py-3.5 sm:px-10">
+<header data-header data-scrolled="false" class="group/h relative z-40 bg-paper">
+  <div class="mx-auto flex max-w-[96rem] items-center justify-between border-b border-transparent px-6 py-5 transition-[padding,border-color] duration-500 group-data-[scrolled=true]/h:border-line/70 group-data-[scrolled=true]/h:py-3.5 sm:px-10">
     <a href="<?= e(href("/$l")) ?>" class="group -my-3 flex flex-col py-3 leading-none">
       <span class="<?= $fontTitle ?> text-body tracking-tight text-ink"><?= e($name) ?></span>
-      <span class="eyebrow mt-1 hidden lg:block"><?= e($role) ?></span>
+      <span class="eyebrow mt-1.5"><?= e($role) ?></span>
     </a>
 
     <nav class="hidden items-center gap-7 md:flex" aria-label="<?= e($d['menu']) ?>">
@@ -87,7 +88,7 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
   </div>
 
   <!-- Phones: the same few destinations, always visible (no hidden menu). -->
-  <nav class="no-scrollbar mx-auto flex max-w-wide gap-4 overflow-x-auto sm:gap-6 border-b border-line px-6 md:hidden" aria-label="<?= e($d['menu']) ?>">
+  <nav class="no-scrollbar mx-auto flex max-w-[96rem] gap-4 overflow-x-auto sm:gap-6 border-b border-line px-6 md:hidden" aria-label="<?= e($d['menu']) ?>">
     <?php foreach ($items as [$label, $h]): $on = $isActive($h); ?>
       <a href="<?= e(href($h)) ?>" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border-b font-sans text-meta tracking-wide transition-colors <?= $on ? 'border-ink text-ink' : 'border-transparent text-stone hover:text-ink' ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
     <?php endforeach; ?>
@@ -96,8 +97,9 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
 
 <main id="main" class="page-in"><?= $body ?></main>
 
+<?php if (!$isHome): ?>
 <footer class="mt-32 border-t border-line bg-paper">
-  <div class="mx-auto max-w-wide px-6 py-16 sm:px-10">
+  <div class="mx-auto max-w-[96rem] px-6 py-16 sm:px-10">
     <div class="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
       <div>
         <a href="<?= e(href("/$l")) ?>" class="<?= $fontTitle ?> -my-3 inline-block py-3 text-lede tracking-tight text-ink"><?= e($name) ?></a>
@@ -122,6 +124,7 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
     </div>
   </div>
 </footer>
+<?php endif; ?>
 <?php $ann = $s['announcement'] ?? null; if (!empty($ann['enabled']) && t($ann['title'] ?? null, $l) !== ''):
   $annId = substr(md5(json_encode($ann)), 0, 8); $annLink = trim((string)($ann['link'] ?? '')); ?>
 <aside data-announce="<?= e($annId) ?>" aria-label="<?= e(t($ann['label'] ?? null, $l) ?: t($ann['title'], $l)) ?>" class="fixed bottom-4 start-4 end-4 z-40 border border-ink bg-paper px-5 py-4 transition-opacity duration-500 print:hidden sm:end-auto sm:max-w-sm">
