@@ -50,6 +50,18 @@ function dispatch(): void
         echo "User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: " . site_url() . "/sitemap.xml\n";
         return;
     }
+    if ($path === '/accent.css') {
+        header('Content-Type: text/css; charset=utf-8');
+        header('Cache-Control: public, max-age=604800');
+        if ($c = accent()) {
+            echo "body{--accent:$c}\n"
+                . "body :is(header a>span:first-child,nav a[aria-current=page],a.action,summary.action,.eyebrow,.g-count){color:var(--accent)}\n"
+                . "body nav a[aria-current=page]{border-color:var(--accent)}\n"
+                . "body a:hover,body .g-bar button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}\n"
+                . "body :focus-visible{outline-color:var(--accent)}\n";
+        }
+        return;
+    }
     if ($path === '/sitemap.xml') {
         sitemap();
         return;

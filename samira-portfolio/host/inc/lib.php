@@ -392,6 +392,13 @@ function texts(string $l): array
     return array_values(array_filter(notes(), static fn($n) => t($n['title'] ?? null, $l) !== '' && tl($n['body'] ?? null, $l)));
 }
 
+/** The artist's own accent colour from the admin, or null for plain black and white. */
+function accent(): ?string
+{
+    $c = strtolower((string)(site_data()['accent'] ?? ''));
+    return preg_match('/^#[0-9a-f]{6}$/', $c) ? $c : null;
+}
+
 /** A project's works, without the photographs marked as installation views. */
 function artworks(array $p): array
 {

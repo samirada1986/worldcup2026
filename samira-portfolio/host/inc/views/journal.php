@@ -4,9 +4,7 @@ $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 ?>
 <div class="mx-auto max-w-wide px-6 pt-16 sm:px-10 sm:pt-24">
   <div <?= rv() ?> class="max-w-3xl">
-    <p class="eyebrow"><?= e($d['journal']['title']) ?></p>
     <h1 class="<?= $fontTitle ?> mt-4 text-display-md font-light text-ink"><?= e($d['journal']['title']) ?></h1>
-    <p class="prose-quiet mt-6 max-w-reading"><span class="font-serif text-stone"><?= e($d['journal']['intro']) ?></span></p>
   </div>
   <div class="mt-14 sm:mt-20">
     <?php foreach ($notes as $n): ?>

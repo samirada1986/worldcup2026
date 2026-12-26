@@ -319,7 +319,7 @@ function page_projects(bool $isPost): void
                 redirect(url('projects'), 'یک عنوان بنویسید.', 'error');
             }
             $slug = unique_slug(post('slug') ?: $title['en'], array_column($ps, 'slug'), 'series-' . (count($ps) + 1));
-            save_project(['slug' => $slug, 'published' => false, 'featured' => false, 'order' => count($ps) + 1, 'layout' => 'editorial',
+            save_project(['slug' => $slug, 'published' => false, 'featured' => false, 'order' => count($ps) + 1, 
                 'status' => 'complete', 'title' => $title, 'kicker' => ['en' => '', 'fa' => ''], 'year' => ['en' => '', 'fa' => ''],
                 'medium' => ['en' => 'Photography', 'fa' => 'عکاسی'], 'intro' => ['en' => [], 'fa' => []], 'cover' => '', 'images' => [],
                 'seo' => ['title' => ['en' => '', 'fa' => ''], 'description' => ['en' => '', 'fa' => '']]]);
@@ -349,7 +349,7 @@ function page_projects(bool $isPost): void
         if ($do === 'publish' || $do === 'unpublish') {
             $p = load_project(post('slug'));
             if ($p) {
-                if ($do === 'publish' && !$p['images']) {
+                if ($do === 'publish' && !artworks($p)) {
                     redirect(url('projects'), 'مجموعه‌ی بدون عکس منتشر نمی‌شود. اول عکس آپلود کنید.', 'error');
                 }
                 $p['published'] = $do === 'publish';
@@ -558,8 +558,7 @@ function page_photos(bool $isPost): void
         . '<button class="btn">آپلود</button>'
         . '<div class="help">می‌توانید چند عکس را با هم انتخاب کنید (JPEG، PNG یا WebP، هرکدام تا ' . fa_digits((string)MAX_IMAGE_MB) . ' مگابایت). سقف هر بار ارسال روی این هاست: '
         . e((string)ini_get('post_max_size')) . '. عکس‌ها به ترتیب نام فایل به آخر مجموعه اضافه می‌شوند. هیچ عکسی بریده نمی‌شود. ویدیو (MP4 یا WebM، تا ' . fa_digits((string)MAX_VIDEO_MB) . ' مگابایت و در حد سقف هاست) همان‌طور که هست ذخیره می‌شود؛ بهتر است کم‌حجم و H.264 باشد.</div></form>'
-        . ($n ? '<p class="muted">ترتیب این صفحه همان ترتیب صفحه‌ی مجموعه در سایت است. عکس‌ها را با موس بکشید و «ذخیره‌ی ترتیب تازه» را بزنید، یا از ↑ ↓ استفاده کنید. '
-            . '«چیدمان» تعیین می‌کند هر عکس در چیدمان ترکیبی بزرگ و تنها باشد، با عکس بعدی جفت شود، یا تنها در چپ یا راست بنشیند.</p>' : '')
+        . ($n ? '<p class="muted">ترتیب این صفحه همان ترتیب صفحه‌ی مجموعه در سایت است. عکس‌ها را با موس بکشید و «ذخیره‌ی ترتیب تازه» را بزنید، یا از ↑ ↓ استفاده کنید.</p>' : '')
         . '<div class="grid" data-sortable>';
     foreach ($p['images'] as $i => $im) {
         $isCover = $im['src'] === ($p['cover'] ?? '');
@@ -599,7 +598,7 @@ function page_photo(bool $isPost): void
         $im['alt'] = post_pair('alt');
         $im['caption'] = post_pair('caption');
         $im['text'] = post_paras('text');
-        $im['install'] = post('install') === '1';
+        $im['install'] = post('install') === '1' && ($im['type'] ?? '') !== 'video';
         $p['images'][$i] = $im;
         if (post('cover') === '1' && ($im['type'] ?? '') !== 'video') {
             $p['cover'] = $im['src'];
@@ -616,7 +615,7 @@ function page_photo(bool $isPost): void
         . field_pair('alt', 'توضیح برای نابینایان و گوگل', $im['alt'] ?? null, 'area', 2, 'آن‌چه در عکس دیده می‌شود، در یک جمله. روی سایت نمایش داده نمی‌شود؛ صفحه‌خوان‌ها و گوگل آن را می‌خوانند.')
         . field_pair('caption', 'کپشن (زیر عکس)', $im['caption'] ?? null, 'text', 4, 'اختیاری. اگر خالی بماند فقط شماره‌ی عکس نمایش داده می‌شود.')
         . field_pair('text', 'یادداشت کنار عکس', $im['text'] ?? null, 'paras', 4, 'اختیاری. زیر گالری نمایش داده می‌شود، از همین عکس تا یادداشت بعدی.')
-        . '<div class="field"><label class="choice inline-choice"><input type="checkbox" name="install" value="1"' . (!empty($im['install']) ? ' checked' : '') . '> این عکس «نمای چیدمان» است (جدا از گالری نمایش داده می‌شود)</label></div>'
+        . (($im['type'] ?? '') === 'video' ? '' : '<div class="field"><label class="choice inline-choice"><input type="checkbox" name="install" value="1"' . (!empty($im['install']) ? ' checked' : '') . '> این عکس «نمای چیدمان» است (جدا از گالری نمایش داده می‌شود)</label></div>')
         . '<div class="field"><label class="choice inline-choice"><input type="checkbox" name="cover" value="1"' . ($im['src'] === ($p['cover'] ?? '') ? ' checked disabled' : '') . '> کاور مجموعه باشد</label></div>'
         . '<button class="btn" name="then" value="list">ذخیره</button> '
         . ($hasNext ? '<button class="btn ghost" name="then" value="next">ذخیره و عکس بعدی ←</button>' : '')
@@ -673,6 +672,14 @@ function page_site(bool $isPost): void
         if ($s['announcement']['enabled'] && $s['announcement']['title']['en'] === '' && $s['announcement']['title']['fa'] === '') {
             redirect(url('site') . '#announce', 'برای روشن کردن کادر خبر، عنوان را بنویسید.', 'error');
         }
+        $color = strtolower(post('accent'));
+        if (post('accent_on') !== '1' || !preg_match('/^#[0-9a-f]{6}$/', $color)) {
+            $s['accent'] = '';
+        } elseif (contrast_on_paper($color) < 4.5) {
+            redirect(url('site') . '#accent', 'این رنگ روی زمینه‌ی روشن سایت خوانا نیست؛ رنگ تیره‌تری انتخاب کنید. بقیه‌ی تغییرات هم ذخیره نشد.', 'error');
+        } else {
+            $s['accent'] = $color;
+        }
         $s['biography'] = post_paras('biography');
         $s['statement'] = post_paras('statement');
         $s['bio_short'] = post_paras('bio_short');
@@ -691,6 +698,10 @@ function page_site(bool $isPost): void
         . field_pair('name', 'نام', $s['name'] ?? null)
         . field_pair('role', 'عنوان', $s['role'] ?? null, 'text', 4, 'زیر نام در بالای صفحه.')
         . field_pair('location', 'شهر', $s['location'] ?? null)
+        . '<div class="field" id="accent"><span class="lbl">رنگ تأکیدی سایت</span>'
+        . '<label class="choice inline-choice"><input type="checkbox" name="accent_on" value="1"' . (accent() ? ' checked' : '') . '> رنگ داشته باشد</label> '
+        . '<input type="color" name="accent" aria-label="انتخاب رنگ" value="' . e(accent() ?? '#101010') . '">'
+        . '<div class="help">اگر تیک نخورد، سایت سیاه‌وسفید می‌ماند. رنگ فقط روی نام، منو و پیوندها می‌آید. رنگ‌های روشن (ناخوانا) پذیرفته نمی‌شوند.</div></div>'
         . '<h2>صفحه‌ی «درباره»</h2>'
         . field_pair('biography', 'بیوگرافی', $s['biography'] ?? null, 'paras', 10, 'در صفحه‌ی «درباره» نمایش داده می‌شود.')
         . field_pair('bio_short', 'بیوگرافی کوتاه (۸۰ تا ۱۲۰ کلمه، اختیاری)', $s['bio_short'] ?? null, 'paras', 6, 'در صفحه‌ی اول (زیر عکس) هم می‌آید؛ اگر خالی باشد پاراگراف اول بیوگرافی نشان داده می‌شود. اگر پر شود، در «درباره» به‌جای بیوگرافی بلند می‌آید؛ بیوگرافی بلند در رزومه می‌ماند.')
@@ -699,7 +710,7 @@ function page_site(bool $isPost): void
         . '<h2>متن‌های کوتاه صفحه‌ها</h2>'
         . field_pair('works_intro', 'مقدمه‌ی صفحه‌ی «آثار»', $s['works_intro'] ?? null, 'area', 2)
         . field_pair('contact_intro', 'مقدمه‌ی صفحه‌ی «تماس»', $s['contact_intro'] ?? null, 'area', 2)
-        . field_pair('footer_tagline', 'جمله‌ی پایین همه‌ی صفحه‌ها', $s['footer_tagline'] ?? null)
+        . field_pair('footer_tagline', 'جمله‌ی پایین صفحه‌ها (جز صفحه‌ی اول)', $s['footer_tagline'] ?? null)
         . field_pair('meta_description', 'توضیح سایت در گوگل', $s['meta_description'] ?? null, 'area', 2, 'حدود ۱۵۰ حرف.')
         . '<h2 id="announce">کادر «خبر» (نمایشگاه یا رویداد جاری)</h2>'
         . '<p class="muted">کادر کوچکی در گوشه‌ی پایین همه‌ی صفحه‌ها، برای خبر یک نمایشگاه یا رویداد. بازدیدکننده می‌تواند آن را ببندد. فقط وقتی دیده می‌شود که تیک زیر را بزنید.</p>'
@@ -763,7 +774,7 @@ function page_notes(bool $isPost): void
                 redirect(url('notes'), 'یک عنوان بنویسید.', 'error');
             }
             $slug = unique_slug($title['en'], array_column($notes, 'slug'), 'note-' . (count($notes) + 1));
-            $notes[] = ['slug' => $slug, 'published' => false, 'date' => date('Y-m-d'), 'title' => $title, 'kicker' => ['en' => 'Translation', 'fa' => 'ترجمه'],
+            $notes[] = ['slug' => $slug, 'published' => false, 'date' => date('Y-m-d'), 'title' => $title, 'kicker' => ['en' => '', 'fa' => ''],
                         'pull' => ['en' => '', 'fa' => ''], 'body' => ['en' => [], 'fa' => []]];
             save_data(DATA_DIR . '/notes.json', $notes);
             redirect(url('note', ['slug' => $slug]), 'ساخته شد. متن را بنویسید و «منتشر شود» را تیک بزنید.');

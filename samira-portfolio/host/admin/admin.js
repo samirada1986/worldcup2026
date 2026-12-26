@@ -1,4 +1,4 @@
-/* Admin panel: confirmations, drag-and-drop ordering, auto-saving selects. Everything also works without it. */
+/* Admin panel: confirmations, drag-and-drop ordering. Everything also works without it. */
 (function () {
   'use strict';
 
@@ -6,11 +6,6 @@
   document.addEventListener('submit', function (e) {
     var msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
     if (msg && !window.confirm(msg)) e.preventDefault();
-  });
-
-  // <select data-autosubmit>: save as soon as it changes.
-  document.querySelectorAll('select[data-autosubmit]').forEach(function (s) {
-    s.addEventListener('change', function () { s.form.submit(); });
   });
 
   // Films: read each video's pixel size in the browser before upload (the host cannot).

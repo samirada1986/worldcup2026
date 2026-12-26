@@ -54,6 +54,8 @@ $isHome = $path === "/$l";
 <link rel="preload" href="<?= e(asset('assets/fonts/dm-sans-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('assets/site.css')) ?>?v=<?= e(ASSET_VERSION) ?>">
+<?php if ($accent = accent()): ?><link rel="stylesheet" href="<?= e(href('/accent.css')) ?>?v=<?= e(substr($accent, 1)) ?>">
+<?php endif; ?>
 <script type="application/ld+json"><?= json_encode([
     '@context' => 'https://schema.org', '@type' => 'Person', 'name' => $name, 'alternateName' => t($s['name'] ?? null, $other),
     'jobTitle' => $role, 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tehran', 'addressCountry' => 'IR'],

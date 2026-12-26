@@ -26,19 +26,6 @@ const MAX_VIDEO_MB = 200;
 const LARGE_WIDTH  = 2400;   // longest stored width; photographs are never shown larger than their own pixels
 const SMALL_WIDTH  = 640;    // small copy for phones and thumbnails
 
-const LAYOUTS = [
-    'editorial' => ['ترکیبی (پیشنهادی)', 'عکس بزرگ، جفت‌ها و تک‌عکس‌های چپ و راست؛ با «چیدمان» هر عکس کنترل می‌شود.'],
-    'essay'     => ['یکی‌یکی', 'هر عکس تنها و وسط صفحه، با فاصله‌ی زیاد. برای مجموعه‌های روایی.'],
-    'archive'   => ['عکس و یادداشت', 'هر عکس کنار یادداشت خودش. متن یادداشت را در صفحه‌ی هر عکس بنویسید.'],
-];
-const HINTS = [
-    'auto'  => 'خودکار',
-    'large' => 'بزرگ و تنها',
-    'pair'  => 'جفت با عکس بعدی',
-    'left'  => 'تنها، سمت چپ',
-    'right' => 'تنها، سمت راست',
-];
-
 // ------------------------------------------------------------------ form helpers
 
 function post(string $key, string $default = ''): string
@@ -76,6 +63,19 @@ function pair_text(mixed $p, string $lang): string
 function lines_text(mixed $p, string $lang, string $sep = "\n"): string
 {
     return is_array($p) && is_array($p[$lang] ?? null) ? implode($sep, $p[$lang]) : '';
+}
+
+/** WCAG contrast ratio of a #rrggbb colour against the site's background (#F2F1ED). */
+function contrast_on_paper(string $hex): float
+{
+    $lum = static function (string $h): float {
+        $c = array_map(static function (string $x): float {
+            $v = hexdec($x) / 255;
+            return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+        }, str_split(ltrim($h, '#'), 2));
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    return ($lum('#f2f1ed') + 0.05) / ($lum($hex) + 0.05);
 }
 
 function client_ip(): string
@@ -146,7 +146,7 @@ function backup(string $file): void
         return;
     }
     $key = backup_key($file);
-    write_json(BACKUP_DIR . '/' . $key . '--' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.php',
+    write_json(BACKUP_DIR . '/' . $key . '--' . (new DateTime())->format('Ymd-His-u') . bin2hex(random_bytes(2)) . '.php',
         ['file' => substr($file, strlen(DATA_DIR) + 1), 'data' => read_json($file)]);
     $all = glob(BACKUP_DIR . '/*.php') ?: [];
     usort($all, static fn($a, $b) => filemtime($a) <=> filemtime($b) ?: strcmp($a, $b));
@@ -157,6 +157,10 @@ function backup(string $file): void
 
 function save_data(string $file, mixed $data): void
 {
+    // Reordering saves every series; only files that really change take one of the 80 backup slots.
+    if (is_file($file) && read_json($file) === $data) {
+        return;
+    }
     backup($file);
     write_json($file, $data);
 }
