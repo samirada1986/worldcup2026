@@ -13,30 +13,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
-  /* Theme: black or white. The choice is kept in a cookie so the server renders it without a flash. */
-  var root = doc.documentElement;
-  var sys = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var current = function () { return root.getAttribute('data-theme') || 'dark'; };
-  var themeBtns = doc.querySelectorAll('[data-theme-toggle]');
-  var paintThemeBtns = function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    themeBtns.forEach(function (b) {
-      b.textContent = b.getAttribute('data-' + next);
-      b.setAttribute('aria-label', b.getAttribute('data-label').replace('%s', b.getAttribute('data-' + next)));
-      b.hidden = false;
-    });
-  };
-  themeBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var next = current() === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      doc.cookie = 'theme=' + next + '; path=/; max-age=31536000; samesite=lax';
-      paintThemeBtns();
-    });
-  });
-  paintThemeBtns();
-  if (sys && sys.addEventListener) sys.addEventListener('change', paintThemeBtns);
-
   /* Remember the chosen language for the bare address. */
   doc.querySelectorAll('[data-locale]').forEach(function (a) {
     a.addEventListener('click', function () {
@@ -225,20 +201,20 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.className = 'fixed inset-0 z-[100] flex flex-col opacity-0 transition-opacity duration-300';
-    box.style.backgroundColor = 'rgb(16 16 16 / 0.98)';
+    box.style.backgroundColor = 'rgb(242 241 237 / 0.98)';
     box.innerHTML =
-      '<div class="flex items-center justify-between px-5 py-4 text-[#f2f1ed]/70">' +
+      '<div class="flex items-center justify-between px-5 py-4 text-stone">' +
         '<span data-count aria-live="polite" class="font-sans text-caption tabular-nums tracking-[0.18em]"></span>' +
-        '<button type="button" data-close class="flex min-h-11 items-center font-sans text-caption uppercase tracking-[0.18em] text-[#f2f1ed]/70 transition-colors hover:text-[#f2f1ed]"></button>' +
+        '<button type="button" data-close class="flex min-h-11 items-center font-sans text-caption uppercase tracking-[0.18em] text-stone transition-colors hover:text-ink"></button>' +
       '</div>' +
       '<div data-stage class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4 sm:px-16">' +
         (items.length > 1
-          ? '<button type="button" data-prev class="absolute start-1 z-10 flex h-11 w-11 items-center justify-center text-[#f2f1ed]/60 transition-colors hover:text-[#f2f1ed] sm:start-4">' + chevron('M15 18l-6-6 6-6') + '</button>' +
-            '<button type="button" data-next class="absolute end-1 z-10 flex h-11 w-11 items-center justify-center text-[#f2f1ed]/60 transition-colors hover:text-[#f2f1ed] sm:end-4">' + chevron('M9 6l6 6-6 6') + '</button>'
+          ? '<button type="button" data-prev class="absolute start-1 z-10 flex h-11 w-11 items-center justify-center text-stone transition-colors hover:text-ink sm:start-4">' + chevron('M15 18l-6-6 6-6') + '</button>' +
+            '<button type="button" data-next class="absolute end-1 z-10 flex h-11 w-11 items-center justify-center text-stone transition-colors hover:text-ink sm:end-4">' + chevron('M9 6l6 6-6 6') + '</button>'
           : '') +
         '<figure class="flex max-h-full flex-col items-center"><img alt="" class="max-h-[76vh] w-auto max-w-full object-contain">' +
         '<video controls playsinline preload="metadata" class="max-h-[76vh] w-auto max-w-full" style="display:none"></video>' +
-        '<figcaption class="caption mt-4 text-center text-[#f2f1ed]/55"></figcaption></figure>' +
+        '<figcaption class="caption mt-4 text-center text-stone"></figcaption></figure>' +
       '</div>';
     doc.body.appendChild(box);
     img = box.querySelector('img');

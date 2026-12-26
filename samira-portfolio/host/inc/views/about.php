@@ -18,6 +18,13 @@ $portrait = $s['portrait'] ?? null;
         <?php foreach (tl($s['bio_short'] ?? null, $l) ?: tl($s['biography'] ?? null, $l) as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
       </div>
 
+      <?php if ($st = tl($s['statement'] ?? null, $l)): ?>
+      <section class="mt-12 max-w-reading border-t border-line pt-5">
+        <h2 class="eyebrow mb-4"><?= e($d['statement']) ?></h2>
+        <div class="prose-quiet"><?php foreach ($st as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+      </section>
+      <?php endif; ?>
+
       <?php $cv = $s['cv'] ?? []; foreach ([['education', $s['education'] ?? null], ['exhibitions', $cv['exhibitions'] ?? null], ['publications', $cv['publications'] ?? null], ['awards', $cv['awards'] ?? null]] as [$key, $val]):
           $list = tl($val, $l); if (!$list) { continue; } ?>
       <section class="mt-12 max-w-reading border-t border-line pt-5">

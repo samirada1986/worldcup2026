@@ -11,11 +11,9 @@ function dict(string $l): array
 {
     static $d = [
         'en' => [
-            'practice' => ['title' => 'Practice', 'interests' => 'Research interests', 'research' => 'Research & process', 'notes' => 'Notes'],
             'files' => ['cv' => 'CV (PDF)', 'portfolio' => 'Selected portfolio (PDF)', 'project' => 'Project PDF', 'downloads' => 'Downloads', 'form' => 'Send a message here', 'read' => 'Read statement', 'technical' => 'Technical information', 'installation' => 'Installation views'],
-            'nav' => ['works' => 'Works', 'practice' => 'Practice', 'about' => 'About', 'journal' => 'Journal', 'cv' => 'CV', 'contact' => 'Contact'],
+            'nav' => ['works' => 'Works', 'about' => 'About', 'journal' => 'Texts', 'cv' => 'CV', 'contact' => 'Contact'],
             'skip' => 'Skip to content', 'menu' => 'Menu', 'close' => 'Close',
-            'theme' => ['dark' => 'Dark', 'light' => 'Light', 'label' => 'Switch to %s theme'],
             'video' => ['film' => 'Film', 'play' => 'Play', 'pause' => 'Pause', 'full' => 'Full screen'],
             'statement' => 'Artist statement',
             'home' => ['works' => 'Selected works', 'all' => 'All works', 'more' => 'About the artist', 'practice' => 'On the practice', 'enter' => 'Enter the series', 'plates' => 'Plates', 'photos' => '%s photographs'],
@@ -26,7 +24,7 @@ function dict(string $l): array
             'cv' => ['title' => 'Curriculum Vitae', 'download' => 'Download PDF', 'based' => 'Based in Tehran',
                      'profile' => 'Profile', 'education' => 'Education', 'projects' => 'Selected projects', 'exhibitions' => 'Exhibitions',
                      'publications' => 'Publications', 'awards' => 'Awards & grants', 'contact' => 'Contact'],
-            'journal' => ['title' => 'Journal', 'intro' => 'Occasional notes on photography and the texts that accompany the work.', 'back' => 'All notes', 'read' => 'Read'],
+            'journal' => ['title' => 'Texts', 'intro' => 'Translations and writing.', 'back' => 'All texts', 'read' => 'Read', 'author' => 'Author', 'translator' => 'Translation', 'source' => 'Source'],
             'contact' => ['title' => 'Contact', 'email' => 'Email', 'instagram' => 'Instagram', 'location' => 'Location',
                           'topic' => 'Enquiry', 'topics' => ['exhibition' => 'Exhibition', 'commission' => 'Commission', 'collaboration' => 'Collaboration', 'other' => 'Other'],
                           'name' => 'Name', 'from' => 'Your email', 'message' => 'Message', 'send' => 'Send message',
@@ -38,11 +36,9 @@ function dict(string $l): array
             'notfound' => 'This page could not be found.', 'home_link' => 'Home',
         ],
         'fa' => [
-            'practice' => ['title' => 'مسیر هنری', 'interests' => 'حوزه‌های پژوهش', 'research' => 'پژوهش و روند کار', 'notes' => 'یادداشت‌ها'],
             'files' => ['cv' => 'رزومه (PDF)', 'portfolio' => 'منتخب آثار (PDF)', 'project' => 'PDF مجموعه', 'downloads' => 'دریافت فایل‌ها', 'form' => 'ارسال پیام از همین‌جا', 'read' => 'خواندن بیانیه', 'technical' => 'اطلاعات فنی', 'installation' => 'نمای چیدمان'],
-            'nav' => ['works' => 'آثار', 'practice' => 'مسیر هنری', 'about' => 'درباره', 'journal' => 'یادداشت‌ها', 'cv' => 'رزومه', 'contact' => 'تماس'],
+            'nav' => ['works' => 'آثار', 'about' => 'درباره', 'journal' => 'متن‌ها', 'cv' => 'رزومه', 'contact' => 'تماس'],
             'skip' => 'رفتن به محتوا', 'menu' => 'فهرست', 'close' => 'بستن',
-            'theme' => ['dark' => 'تیره', 'light' => 'روشن', 'label' => 'رفتن به حالت %s'],
             'video' => ['film' => 'ویدیو', 'play' => 'پخش', 'pause' => 'توقف', 'full' => 'تمام‌صفحه'],
             'statement' => 'بیانیه‌ی هنرمند',
             'home' => ['works' => 'آثار', 'all' => 'همه‌ی آثار', 'more' => 'درباره‌ی هنرمند', 'practice' => 'درباره‌ی کار', 'enter' => 'ورود به مجموعه', 'plates' => 'تصاویر', 'photos' => '%s عکس'],
@@ -53,7 +49,7 @@ function dict(string $l): array
             'cv' => ['title' => 'رزومه', 'download' => 'دریافت PDF', 'based' => 'ساکن تهران',
                      'profile' => 'معرفی', 'education' => 'تحصیلات', 'projects' => 'پروژه‌های منتخب', 'exhibitions' => 'نمایشگاه‌ها',
                      'publications' => 'انتشارات', 'awards' => 'جوایز و گرنت‌ها', 'contact' => 'تماس'],
-            'journal' => ['title' => 'یادداشت‌ها', 'intro' => 'یادداشت‌هایی گاه‌به‌گاه درباره‌ی عکاسی و متن‌هایی که همراه اثرند.', 'back' => 'همه‌ی یادداشت‌ها', 'read' => 'ادامه'],
+            'journal' => ['title' => 'متن‌ها', 'intro' => 'ترجمه‌ها و نوشته‌ها.', 'back' => 'همه‌ی متن‌ها', 'read' => 'ادامه', 'author' => 'نویسنده', 'translator' => 'ترجمه', 'source' => 'منبع'],
             'contact' => ['title' => 'تماس', 'email' => 'ایمیل', 'instagram' => 'اینستاگرام', 'location' => 'مکان',
                           'topic' => 'موضوع', 'topics' => ['exhibition' => 'نمایشگاه', 'commission' => 'سفارش اثر', 'collaboration' => 'همکاری', 'other' => 'دیگر'],
                           'name' => 'نام', 'from' => 'ایمیل شما', 'message' => 'پیام', 'send' => 'ارسال پیام',

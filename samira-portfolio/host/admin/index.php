@@ -46,7 +46,7 @@ function page(string $title, string $body, bool $nav = true): void
         $unread = count(array_filter(read_json(PRIVATE_DIR . '/messages.php', []), static fn($m) => empty($m['read'])));
         $items = [
             ['dashboard', 'داشبورد', ['dashboard']], ['projects', 'مجموعه‌ها و عکس‌ها', ['projects', 'project', 'photos', 'photo']],
-            ['site', 'درباره و متن‌های سایت', ['site']], ['cv', 'رزومه', ['cv']], ['notes', 'یادداشت‌ها', ['notes', 'note']],
+            ['site', 'درباره و متن‌های سایت', ['site']], ['cv', 'رزومه', ['cv']], ['notes', 'مقاله و ترجمه', ['notes', 'note']],
             ['messages', 'پیام‌ها' . ($unread ? ' <span class="badge">' . fa_digits((string)$unread) . '</span>' : ''), ['messages']],
             ['backups', 'نسخه‌های پشتیبان', ['backups']], ['password', 'تغییر رمز', ['password']],
         ];
@@ -293,7 +293,7 @@ function page_dashboard(): void
     $unread = count(array_filter(read_json(PRIVATE_DIR . '/messages.php', []), static fn($m) => empty($m['read'])));
     $notes = count(load_notes());
     $cards = [['مجموعه‌ی منتشرشده', count($published), url('projects')], ['عکس', $photos, url('projects')],
-              ['یادداشت', $notes, url('notes')], ['پیام تازه', $unread, url('messages')]];
+              ['مقاله و ترجمه', $notes, url('notes')], ['پیام تازه', $unread, url('messages')]];
     $html = '<h1>داشبورد</h1><div class="cards">';
     foreach ($cards as [$label, $n, $href]) {
         $html .= '<a class="card" href="' . e($href) . '"><b>' . fa_digits((string)$n) . '</b><span>' . e($label) . '</span></a>';
@@ -675,9 +675,7 @@ function page_site(bool $isPost): void
         }
         $s['biography'] = post_paras('biography');
         $s['statement'] = post_paras('statement');
-        $s['research'] = post_paras('research');
         $s['bio_short'] = post_paras('bio_short');
-        $s['themes'] = post_lines('themes');
         $s['email'] = $email;
         $s['instagram'] = ltrim(preg_replace('#^https?://(www\.)?instagram\.com/#i', '', trim(post('instagram'), '/ ')), '@');
         if (!empty($s['portrait'])) {
@@ -696,10 +694,7 @@ function page_site(bool $isPost): void
         . '<h2>صفحه‌ی «درباره»</h2>'
         . field_pair('biography', 'بیوگرافی', $s['biography'] ?? null, 'paras', 10, 'در صفحه‌ی «درباره» نمایش داده می‌شود.')
         . field_pair('bio_short', 'بیوگرافی کوتاه (۸۰ تا ۱۲۰ کلمه، اختیاری)', $s['bio_short'] ?? null, 'paras', 6, 'اگر پر شود، در «درباره» به‌جای بیوگرافی بلند می‌آید؛ بیوگرافی بلند در رزومه می‌ماند.')
-        . '<h2>صفحه‌ی «مسیر هنری» (Practice)</h2>'
-        . field_pair('statement', 'بیانیه‌ی هنرمند', $s['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی کارش. اگر خالی بماند نمایش داده نمی‌شود.')
-        . field_pair('themes', 'حوزه‌های پژوهش', $s['themes'] ?? null, 'lines', 5)
-        . field_pair('research', 'پژوهش و روند کار (اختیاری)', $s['research'] ?? null, 'paras', 8, 'گزیده و منسجم. یادداشت‌های منتشرشده هم خودکار در همین صفحه فهرست می‌شوند.')
+        . field_pair('statement', 'بیانیه‌ی هنرمند', $s['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی کارش؛ در صفحه‌ی «درباره» می‌آید. اگر خالی بماند نمایش داده نمی‌شود.')
         . ($portrait ? field_pair('portrait_alt', 'توضیح پرتره (برای نابینایان)', $portrait['alt'] ?? null, 'text') : '')
         . '<h2>متن‌های کوتاه صفحه‌ها</h2>'
         . field_pair('home_lede', 'جمله‌ی صفحه‌ی اول (زیر نام)', $s['home_lede'] ?? null, 'area', 2)
@@ -757,37 +752,47 @@ function page_notes(bool $isPost): void
 {
     $notes = load_notes();
     if ($isPost) {
+        if (post('do') === 'toggle') {
+            $s = load_site_data();
+            $s['texts_enabled'] = post('enabled') === '1';
+            save_data(DATA_DIR . '/site.json', $s);
+            redirect(url('notes'), $s['texts_enabled'] ? 'بخش «متن‌ها» روی سایت فعال شد.' : 'بخش «متن‌ها» از سایت برداشته شد.');
+        }
         if (post('do') === 'create') {
             $title = post_pair('title');
             if ($title['en'] === '' && $title['fa'] === '') {
                 redirect(url('notes'), 'یک عنوان بنویسید.', 'error');
             }
             $slug = unique_slug($title['en'], array_column($notes, 'slug'), 'note-' . (count($notes) + 1));
-            $notes[] = ['slug' => $slug, 'published' => false, 'date' => date('Y-m-d'), 'title' => $title, 'kicker' => ['en' => 'Note', 'fa' => 'یادداشت'],
+            $notes[] = ['slug' => $slug, 'published' => false, 'date' => date('Y-m-d'), 'title' => $title, 'kicker' => ['en' => 'Translation', 'fa' => 'ترجمه'],
                         'pull' => ['en' => '', 'fa' => ''], 'body' => ['en' => [], 'fa' => []]];
             save_data(DATA_DIR . '/notes.json', $notes);
-            redirect(url('note', ['slug' => $slug]), 'یادداشت ساخته شد. متن را بنویسید و «منتشر شود» را تیک بزنید.');
+            redirect(url('note', ['slug' => $slug]), 'ساخته شد. متن را بنویسید و «منتشر شود» را تیک بزنید.');
         }
         if (post('do') === 'delete') {
             $notes = array_values(array_filter($notes, static fn($n) => $n['slug'] !== post('slug')));
             save_data(DATA_DIR . '/notes.json', $notes);
-            redirect(url('notes'), 'یادداشت حذف شد.');
+            redirect(url('notes'), 'متن حذف شد.');
         }
     }
     usort($notes, static fn($a, $b) => strcmp((string)$b['date'], (string)$a['date']));
-    $html = '<h1>یادداشت‌ها</h1><p class="muted">بخش «یادداشت‌ها» فقط وقتی در منوی سایت ظاهر می‌شود که دست‌کم یک یادداشت منتشرشده داشته باشد.</p><div class="list">';
+    $on = !empty(load_site_data()['texts_enabled']);
+    $html = '<h1>مقاله و ترجمه</h1>'
+        . '<p class="muted">بخش «متن‌ها» ' . ($on ? '<span class="tag ok">فعال است</span> و وقتی دست‌کم یک متن منتشرشده باشد در منوی سایت دیده می‌شود.' : '<span class="tag">خاموش است</span> و در سایت دیده نمی‌شود.') . '</p>'
+        . post_button(url('notes'), $on ? 'خاموش کردن بخش' : 'فعال کردن بخش روی سایت', ['do' => 'toggle', 'enabled' => $on ? '0' : '1'], $on ? 'btn ghost' : 'btn')
+        . '<p class="muted">برای ترجمه، اجازه‌ی نویسنده یا ناشر متن اصلی را بگیرید. متنی که فقط فارسی نوشته شود فقط در سایت فارسی می‌آید.</p><div class="list">';
     if (!$notes) {
-        $html .= '<p class="muted">هنوز یادداشتی نیست.</p>';
+        $html .= '<p class="muted">هنوز متنی نیست.</p>';
     }
     foreach ($notes as $n) {
         $html .= '<div class="row"><div class="grow"><b>' . e(t($n['title'], 'fa')) . '</b> <span class="muted">' . e(fa_digits((string)$n['date'])) . '</span> '
             . (!empty($n['published']) ? '<span class="tag ok">منتشرشده</span>' : '<span class="tag">پیش‌نویس</span>') . '</div><div class="actions">'
             . '<a class="btn small" href="' . e(url('note', ['slug' => $n['slug']])) . '">ویرایش</a>'
-            . post_button(url('notes'), 'حذف', ['do' => 'delete', 'slug' => $n['slug']], 'btn danger small', 'این یادداشت حذف شود؟') . '</div></div>';
+            . post_button(url('notes'), 'حذف', ['do' => 'delete', 'slug' => $n['slug']], 'btn danger small', 'این متن حذف شود؟') . '</div></div>';
     }
-    $html .= '</div><h2>یادداشت تازه</h2><form method="post" action="' . e(url('notes')) . '">' . csrf_field() . '<input type="hidden" name="do" value="create">'
+    $html .= '</div><h2>متن تازه</h2><form method="post" action="' . e(url('notes')) . '">' . csrf_field() . '<input type="hidden" name="do" value="create">'
         . field_pair('title', 'عنوان', null) . '<button class="btn">ساختن</button></form>';
-    page('یادداشت‌ها', $html);
+    page('مقاله و ترجمه', $html);
 }
 
 function page_note(bool $isPost): void
@@ -795,7 +800,7 @@ function page_note(bool $isPost): void
     $notes = load_notes();
     $k = array_search((string)($_GET['slug'] ?? ''), array_column($notes, 'slug'), true);
     if ($k === false) {
-        redirect(url('notes'), 'این یادداشت پیدا نشد.', 'error');
+        redirect(url('notes'), 'این متن پیدا نشد.', 'error');
     }
     $n = $notes[$k];
     if ($isPost) {
@@ -804,22 +809,26 @@ function page_note(bool $isPost): void
         $n['kicker'] = post_pair('kicker');
         $n['pull'] = post_pair('pull');
         $n['body'] = post_paras('body');
+        $n['author'] = post_pair('author');
+        $n['source'] = trim(post('source'));
         $n['date'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? $date : $n['date'];
         $n['published'] = post('published') === '1';
         $notes[$k] = $n;
         save_data(DATA_DIR . '/notes.json', $notes);
         redirect(url('note', ['slug' => $n['slug']]), 'ذخیره شد.');
     }
-    $html = '<p class="crumb"><a href="' . e(url('notes')) . '">یادداشت‌ها</a> ←</p><h1>' . e(t($n['title'], 'fa')) . '</h1>'
+    $html = '<p class="crumb"><a href="' . e(url('notes')) . '">مقاله و ترجمه</a> ←</p><h1>' . e(t($n['title'], 'fa')) . '</h1>'
         . '<form method="post" action="' . e(url('note', ['slug' => $n['slug']])) . '">' . csrf_field()
         . field_pair('title', 'عنوان', $n['title'])
         . field_pair('kicker', 'برچسب کوتاه (بالای عنوان)', $n['kicker'] ?? null)
         . field_text('date', 'تاریخ (میلادی)', (string)$n['date'], 'به شکل 2026-03-01. روی سایت فارسی به تاریخ شمسی نمایش داده می‌شود.', 'ltr', 'date')
+        . field_pair('author', 'نویسنده‌ی متن اصلی (فقط برای ترجمه)', $n['author'] ?? null, 'text', 4, 'اگر پر شود، نام شما به‌عنوان مترجم کنارش می‌آید.')
+        . field_text('source', 'منبع (اختیاری)', (string)($n['source'] ?? ''), 'نشانی کامل یا عنوان کتاب و نشریه‌ی اصلی.')
         . field_pair('pull', 'جمله‌ی برجسته (اختیاری)', $n['pull'] ?? null, 'area', 2)
         . field_pair('body', 'متن', $n['body'] ?? null, 'paras', 14)
         . '<div class="field"><label class="choice inline-choice"><input type="checkbox" name="published" value="1"' . (!empty($n['published']) ? ' checked' : '') . '> منتشر شود</label></div>'
         . '<button class="btn">ذخیره</button></form>';
-    page('یادداشت', $html);
+    page('متن', $html);
 }
 
 // ------------------------------------------------------------------ messages
@@ -885,7 +894,7 @@ function page_backups(bool $isPost): void
             return 'متن‌های سایت و رزومه';
         }
         if ($key === 'notes') {
-            return 'یادداشت‌ها';
+            return 'مقاله و ترجمه';
         }
         return 'مجموعه‌ی ' . substr($key, 8);
     };

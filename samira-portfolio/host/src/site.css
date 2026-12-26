@@ -19,32 +19,20 @@
 @tailwind utilities;
 
 :root {
-  /* Dark gallery: a charcoal wall and off-white type. Only the photographs carry colour. */
-  color-scheme: dark;
-  --paper: 16 16 16;           /* #101010 */
-  --paper-deep: 26 26 26;
-  --ink: 242 241 237;          /* #F2F1ED */
-  --ink-soft: 218 217 213;
-  --stone: 165 164 160;        /* captions, 7.6:1 */
-  --stone-light: 146 145 141;  /* metadata, 6:1 */
-  --line: 46 46 45;
-  --clay: 242 241 237;         /* rules and focus ring */
-  --charcoal: 16 16 16;
-  --charcoal-soft: 26 26 26;
-}
-
-/* The daylight version, chosen with the toggle (cookie → data-theme); also used for printing. */
-@media screen { :root[data-theme="light"] {
+  /* A white wall and near-black type; only the photographs carry colour. One light theme. */
   color-scheme: light;
-  --paper: 242 241 237;
+  --paper: 242 241 237;        /* #F2F1ED */
   --paper-deep: 232 231 226;
-  --ink: 16 16 16;
+  --ink: 16 16 16;             /* #101010 */
   --ink-soft: 36 36 35;
   --stone: 84 83 79;
   --stone-light: 96 95 91;
   --line: 208 207 200;
-  --clay: 16 16 16;
-} }
+  --clay: 16 16 16;            /* rules and focus ring */
+  --charcoal: 16 16 16;
+  --charcoal-soft: 26 26 26;
+}
+
 @media print { :root {
   color-scheme: light;
   --paper: 255 255 255;

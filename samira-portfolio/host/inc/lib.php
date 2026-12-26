@@ -288,6 +288,9 @@ function cover_index(array $p): int
 function notes(): array
 {
     ensure_data();
+    if (empty(site_data()['texts_enabled'])) {
+        return [];
+    }
     $all = read_json_file(DATA_DIR . '/notes.json', []);
     $out = array_values(array_filter(is_array($all) ? $all : [], static fn($n) => !empty($n['published']) && !empty($n['slug'])));
     usort($out, static fn($a, $b) => strcmp((string)($b['date'] ?? ''), (string)($a['date'] ?? '')));
@@ -374,19 +377,19 @@ function view(string $name, array $vars = []): string
 function nav_items(string $l, array $d): array
 {
     $items = [[$d['nav']['works'], "/$l/works"]];
-    if (has_practice($l)) {
-        $items[] = [$d['nav']['practice'], "/$l/practice"];
-    }
     $items[] = [$d['nav']['about'], "/$l/about"];
+    $items[] = [$d['nav']['cv'], "/$l/cv"];
+    if (texts($l)) {
+        $items[] = [$d['nav']['journal'], "/$l/journal"];
+    }
     $items[] = [$d['nav']['contact'], "/$l/contact"];
     return $items;
 }
 
-/** The Practice page exists only when there is something to show on it. */
-function has_practice(string $l): bool
+/** Texts that can be read in this language. The section stays hidden until it is switched on in the admin. */
+function texts(string $l): array
 {
-    $s = site_data();
-    return (bool)(tl($s['statement'] ?? null, $l) || tl($s['research'] ?? null, $l) || tl($s['themes'] ?? null, $l) || notes());
+    return array_values(array_filter(notes(), static fn($n) => t($n['title'] ?? null, $l) !== '' && tl($n['body'] ?? null, $l)));
 }
 
 /** A project's works, without the photographs marked as installation views. */

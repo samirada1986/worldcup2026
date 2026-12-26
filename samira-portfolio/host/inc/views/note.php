@@ -9,6 +9,12 @@ $back = ($l === 'fa' ? '→ ' : '← ') . $d['journal']['back'];
     <p class="eyebrow mt-10"><?= e(t($n['kicker'] ?? null, $l)) ?></p>
     <h1 class="<?= $fontTitle ?> mt-4 text-display-md font-light text-ink"><?= e(t($n['title'], $l)) ?></h1>
     <p class="mt-4 font-sans text-ui text-stone-light"><?= e(fmt_date((string)($n['date'] ?? ''), $l, true)) ?></p>
+    <?php $author = t($n['author'] ?? null, $l); $source = (string)($n['source'] ?? ''); if ($author !== '' || $source !== ''): ?>
+      <p class="mt-3 font-sans text-ui text-stone">
+        <?php if ($author !== ''): ?><?= e($d['journal']['author']) ?>: <?= e($author) ?> · <?= e($d['journal']['translator']) ?>: <?= e(t(site_data()['name'] ?? null, $l)) ?><br><?php endif; ?>
+        <?php if ($source !== ''): ?><?= e($d['journal']['source']) ?>: <?php if (preg_match('#^https?://#', $source)): ?><a class="link-quiet break-all underline" dir="ltr" href="<?= e($source) ?>" target="_blank" rel="noopener noreferrer"><?= e($source) ?></a><?php else: ?><bdi><?= e($source) ?></bdi><?php endif; ?><?php endif; ?>
+      </p>
+    <?php endif; ?>
     <div class="rule-clay mt-8"></div>
   </div>
   <?php if (t($n['pull'] ?? null, $l) !== ''): ?>

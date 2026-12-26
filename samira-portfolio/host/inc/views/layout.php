@@ -20,13 +20,12 @@ $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $ig = instagram_handle();
 $year = date('Y');
 $isHome = $path === "/$l";
-$theme = in_array($_COOKIE['theme'] ?? '', ['light', 'dark'], true) ? $_COOKIE['theme'] : '';
-$themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-toggle data-dark="' . e($d['theme']['dark']) . '" data-light="' . e($d['theme']['light']) . '" data-label="' . e($d['theme']['label']) . '" class="' . $cls . '"></button>';
 ?><!DOCTYPE html>
-<html lang="<?= $l ?>" dir="<?= $l === 'fa' ? 'rtl' : 'ltr' ?>"<?= $theme ? ' data-theme="' . $theme . '"' : '' ?>>
+<html lang="<?= $l ?>" dir="<?= $l === 'fa' ? 'rtl' : 'ltr' ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f1ed">
 <title><?= e($title) ?></title>
 <?php if ($desc !== ''): ?><meta name="description" content="<?= e(mb_strimwidth($desc, 0, 300, '…')) ?>">
 <?php endif; ?>
@@ -78,12 +77,10 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
       <?php endforeach; ?>
       <span class="h-3 w-px bg-line" aria-hidden="true"></span>
       <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide text-stone transition-colors hover:text-ink"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
-      <?= $themeBtn('-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide text-stone transition-colors hover:text-ink') ?>
     </nav>
 
     <div class="flex items-center gap-4 md:hidden">
       <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="inline-flex min-h-11 min-w-11 items-center justify-center font-sans text-meta text-stone transition-colors hover:text-ink"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
-      <?= $themeBtn('min-h-11 min-w-11 font-sans text-meta text-stone transition-colors hover:text-ink') ?>
     </div>
   </div>
 
