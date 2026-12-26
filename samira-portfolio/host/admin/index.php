@@ -659,7 +659,7 @@ function page_site(bool $isPost): void
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             redirect(url('site'), 'ایمیل درست نیست.', 'error');
         }
-        foreach (['name', 'role', 'location', 'home_lede', 'works_intro', 'contact_intro', 'footer_tagline', 'meta_description'] as $k) {
+        foreach (['name', 'role', 'location', 'works_intro', 'contact_intro', 'footer_tagline', 'meta_description'] as $k) {
             $s[$k] = post_pair($k);
         }
         if ($s['name']['en'] === '' && $s['name']['fa'] === '') {
@@ -693,11 +693,10 @@ function page_site(bool $isPost): void
         . field_pair('location', 'شهر', $s['location'] ?? null)
         . '<h2>صفحه‌ی «درباره»</h2>'
         . field_pair('biography', 'بیوگرافی', $s['biography'] ?? null, 'paras', 10, 'در صفحه‌ی «درباره» نمایش داده می‌شود.')
-        . field_pair('bio_short', 'بیوگرافی کوتاه (۸۰ تا ۱۲۰ کلمه، اختیاری)', $s['bio_short'] ?? null, 'paras', 6, 'اگر پر شود، در «درباره» به‌جای بیوگرافی بلند می‌آید؛ بیوگرافی بلند در رزومه می‌ماند.')
+        . field_pair('bio_short', 'بیوگرافی کوتاه (۸۰ تا ۱۲۰ کلمه، اختیاری)', $s['bio_short'] ?? null, 'paras', 6, 'در صفحه‌ی اول (زیر عکس) هم می‌آید؛ اگر خالی باشد پاراگراف اول بیوگرافی نشان داده می‌شود. اگر پر شود، در «درباره» به‌جای بیوگرافی بلند می‌آید؛ بیوگرافی بلند در رزومه می‌ماند.')
         . field_pair('statement', 'بیانیه‌ی هنرمند', $s['statement'] ?? null, 'paras', 6, 'متن خود هنرمند درباره‌ی کارش؛ در صفحه‌ی «درباره» می‌آید. اگر خالی بماند نمایش داده نمی‌شود.')
         . ($portrait ? field_pair('portrait_alt', 'توضیح پرتره (برای نابینایان)', $portrait['alt'] ?? null, 'text') : '')
         . '<h2>متن‌های کوتاه صفحه‌ها</h2>'
-        . field_pair('home_lede', 'جمله‌ی صفحه‌ی اول (زیر نام)', $s['home_lede'] ?? null, 'area', 2)
         . field_pair('works_intro', 'مقدمه‌ی صفحه‌ی «آثار»', $s['works_intro'] ?? null, 'area', 2)
         . field_pair('contact_intro', 'مقدمه‌ی صفحه‌ی «تماس»', $s['contact_intro'] ?? null, 'area', 2)
         . field_pair('footer_tagline', 'جمله‌ی پایین همه‌ی صفحه‌ها', $s['footer_tagline'] ?? null)
