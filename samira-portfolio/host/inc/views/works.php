@@ -28,10 +28,10 @@ $arrow = $l === 'fa' ? '←' : '→';
             <div class="lg:col-span-4 lg:col-start-9">
               <p class="eyebrow"><span class="tabular-nums"><?= plate_no($k, $l) ?></span> — <?= e(($p['status'] ?? '') === 'ongoing' ? $d['works']['ongoing'] : t($p['kicker'] ?? null, $l)) ?></p>
               <h2 class="<?= $fontTitle ?> mt-3 text-display-md font-light text-ink"><?= e(t($p['title'], $l)) ?></h2>
-              <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 font-sans text-meta text-stone">
-                <?php if ($year !== ''): ?><dt class="text-stone-light"><?= e($d['works']['year']) ?></dt><dd><?= e($year) ?></dd><?php endif; ?>
-                <?php if ($medium !== ''): ?><dt class="text-stone-light"><?= e($d['works']['medium']) ?></dt><dd><?= e($medium) ?></dd><?php endif; ?>
-                <dt class="text-stone-light"><?= e($d['works']['plates']) ?></dt><dd class="tabular-nums"><?= num(count($p['images']), $l) ?></dd>
+              <dl class="mt-6 meta-list">
+                <?php if ($year !== ''): ?><dt><?= e($d['works']['year']) ?></dt><dd><?= e($year) ?></dd><?php endif; ?>
+                <?php if ($medium !== ''): ?><dt><?= e($d['works']['medium']) ?></dt><dd><?= e($medium) ?></dd><?php endif; ?>
+                <dt><?= e($d['works']['plates']) ?></dt><dd class="tabular-nums"><?= num(count($p['images']), $l) ?></dd>
               </dl>
               <span class="mt-8 inline-block font-sans text-ui text-ink link-quiet"><?= e($d['works']['view']) ?> <?= $arrow ?></span>
             </div>

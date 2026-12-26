@@ -5,23 +5,12 @@
   var rtl = doc.documentElement.dir === 'rtl';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ── Header: soft background once scrolled; full-screen menu on phones ── */
+  /* ── Header: a hairline once scrolled ── */
   var header = doc.querySelector('[data-header]');
   if (header) {
     var onScroll = function () { header.setAttribute('data-scrolled', window.scrollY > 24 ? 'true' : 'false'); };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    var toggle = header.querySelector('[data-menu-toggle]');
-    var setOpen = function (open) {
-      header.setAttribute('data-open', open ? 'true' : 'false');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', toggle.getAttribute(open ? 'data-label-close' : 'data-label-open'));
-      doc.body.style.overflow = open ? 'hidden' : '';
-    };
-    if (toggle) {
-      toggle.addEventListener('click', function () { setOpen(header.getAttribute('data-open') !== 'true'); });
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && header.getAttribute('data-open') === 'true') setOpen(false); });
-    }
   }
 
   /* Theme: black or white. The choice is kept in a cookie so the server renders it without a flash. */
@@ -147,7 +136,7 @@
     box.style.backgroundColor = 'rgb(8 8 8 / 0.98)';
     box.innerHTML =
       '<div class="flex items-center justify-between px-5 py-4 text-paper/70">' +
-        '<span data-count class="font-sans text-caption tabular-nums tracking-[0.18em]"></span>' +
+        '<span data-count aria-live="polite" class="font-sans text-caption tabular-nums tracking-[0.18em]"></span>' +
         '<button type="button" data-close class="flex min-h-11 items-center font-sans text-caption uppercase tracking-[0.18em] text-paper/70 transition-colors hover:text-paper"></button>' +
       '</div>' +
       '<div data-stage class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4 sm:px-16">' +
@@ -224,8 +213,15 @@
     }
   }
 
+  // The viewer is a history entry: the browser's Back button closes it, and the page keeps its place.
+  var pushed = false;
+  window.addEventListener('popstate', function () {
+    if (pushed && box && box.style.display !== 'none') { pushed = false; close(true); }
+  });
+
   function open(i) {
     if (!box) build();
+    try { history.pushState({ viewer: true }, ''); pushed = true; } catch (e) { pushed = false; }
     returnFocus = doc.activeElement;
     index = i;
     show();
@@ -236,14 +232,15 @@
     doc.addEventListener('keydown', onKey);
   }
 
-  function close() {
+  function close(fromHistory) {
+    if (!fromHistory && pushed) { history.back(); return; }
     vid.pause();
     box.style.opacity = '0';
     doc.removeEventListener('keydown', onKey);
     setTimeout(function () {
       box.style.display = 'none';
       doc.body.style.overflow = '';
-      if (returnFocus && returnFocus.focus) returnFocus.focus();
+      if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
     }, 260);
   }
 

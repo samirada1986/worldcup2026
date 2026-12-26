@@ -23,7 +23,7 @@ $ig = instagram_handle();
       <h1 class="<?= $font ?> mt-4 text-display-md font-light text-ink"><?= e(t($s['name'] ?? null, $l)) ?></h1>
       <p class="mt-2 font-serif text-body text-stone"><?= e(t($s['role'] ?? null, $l)) ?> · <?= e($c['based']) ?></p>
     </div>
-    <button type="button" data-print class="font-sans text-ui text-ink link-quiet print:hidden"><?= e($c['download']) ?> ↓</button>
+    <button type="button" data-print class="action link-quiet w-fit print:hidden"><?= e($c['download']) ?> ↓</button>
   </div>
 
   <div class="mt-4">
@@ -41,8 +41,8 @@ $ig = instagram_handle();
     <section <?= rv() ?> class="grid gap-4 border-y border-line py-7 sm:grid-cols-[0.5fr_1.5fr] sm:gap-10">
       <h2 class="eyebrow pt-1"><?= e($c['contact']) ?></h2>
       <ul class="flex flex-col gap-2 font-sans text-body text-ink">
-        <?php if (!empty($s['email'])): ?><li><a href="mailto:<?= e($s['email']) ?>" class="link-quiet"><?= e($s['email']) ?></a></li><?php endif; ?>
-        <?php if ($ig !== ''): ?><li><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="link-quiet" dir="ltr">@<?= e($ig) ?></a></li><?php endif; ?>
+        <?php if (!empty($s['email'])): ?><li><a href="mailto:<?= e($s['email']) ?>" class="action link-quiet !text-body"><?= e($s['email']) ?></a></li><?php endif; ?>
+        <?php if ($ig !== ''): ?><li><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="action link-quiet !text-body" dir="ltr">@<?= e($ig) ?></a></li><?php endif; ?>
         <li class="text-stone"><?= e(t($s['location'] ?? null, $l)) ?></li>
       </ul>
     </section>

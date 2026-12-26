@@ -37,8 +37,8 @@ $themes = tl($s['themes'] ?? null, $l);
       <?php endif; ?>
 
       <div <?= rv() ?> class="mt-12 flex flex-wrap gap-x-8 gap-y-3">
-        <a href="<?= e(href("/$l/cv")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-ink link-quiet"><?= e($d['about']['cv']) ?> <?= $l === 'fa' ? '←' : '→' ?></a>
-        <a href="<?= e(href("/$l/contact")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-stone link-quiet"><?= e($d['contact']['title']) ?></a>
+        <a href="<?= e(href("/$l/cv")) ?>" class="action link-quiet"><?= e($d['about']['cv']) ?> <?= $l === 'fa' ? '←' : '→' ?></a>
+        <a href="<?= e(href("/$l/contact")) ?>" class="action-quiet link-quiet"><?= e($d['contact']['title']) ?></a>
       </div>
     </div>
 

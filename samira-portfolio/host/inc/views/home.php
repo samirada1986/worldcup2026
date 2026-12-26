@@ -61,7 +61,7 @@ $plate = static function (array $entry, string $sizes, bool $priority, string $l
 <section class="mx-auto mt-20 max-w-wide px-6 sm:mt-28 sm:px-10">
   <div <?= rv() ?> class="flex items-baseline justify-between border-b border-ink pb-4">
     <h2 class="eyebrow !text-ink"><?= e($d['home']['works']) ?></h2>
-    <a href="<?= e(href("/$l/works")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-stone link-quiet"><?= e($d['home']['all']) ?> <?= $arrow ?></a>
+    <a href="<?= e(href("/$l/works")) ?>" class="action-quiet link-quiet"><?= e($d['home']['all']) ?> <?= $arrow ?></a>
   </div>
   <ul>
     <?php foreach ($all as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); ?>
@@ -88,9 +88,9 @@ $plate = static function (array $entry, string $sizes, bool $priority, string $l
     <div <?= rv(0.08) ?> class="lg:col-span-7 lg:col-start-6">
       <p class="<?= $fontTitle ?> text-lede font-light text-ink"><?= e($words[0]) ?></p>
       <div class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
-        <a href="<?= e(href("/$l/about")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-ink link-quiet"><?= e($d['home']['more']) ?> <?= $arrow ?></a>
-        <a href="<?= e(href("/$l/cv")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-stone link-quiet"><?= e($d['about']['cv']) ?></a>
-        <a href="<?= e(href("/$l/contact")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-stone link-quiet"><?= e($d['contact']['title']) ?></a>
+        <a href="<?= e(href("/$l/about")) ?>" class="action link-quiet"><?= e($d['home']['more']) ?> <?= $arrow ?></a>
+        <a href="<?= e(href("/$l/cv")) ?>" class="action-quiet link-quiet"><?= e($d['about']['cv']) ?></a>
+        <a href="<?= e(href("/$l/contact")) ?>" class="action-quiet link-quiet"><?= e($d['contact']['title']) ?></a>
       </div>
     </div>
   </div>

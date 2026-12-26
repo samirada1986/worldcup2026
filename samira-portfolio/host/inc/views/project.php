@@ -10,10 +10,11 @@ $intro = tl($p['intro'] ?? null, $l);
 $year = t($p['year'] ?? null, $l);
 $medium = t($p['medium'] ?? null, $l);
 $all = projects();
-$next = null;
+$prev = $next = null;
 foreach ($all as $i => $x) {
     if ($x['slug'] === $p['slug'] && count($all) > 1) {
         $next = $all[($i + 1) % count($all)];
+        $prev = count($all) > 2 ? $all[($i - 1 + count($all)) % count($all)] : null;
     }
 }
 $url = site_url();
@@ -30,11 +31,15 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
     <div <?= rv() ?> class="lg:col-span-5">
       <p class="eyebrow"><?= e(($p['status'] ?? '') === 'ongoing' ? $d['works']['ongoing'] : t($p['kicker'] ?? null, $l)) ?></p>
       <h1 class="<?= $fontTitle ?> mt-4 text-display-lg font-light text-ink"><?= e(t($p['title'], $l)) ?></h1>
-      <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 font-sans text-meta text-stone">
-        <?php if ($year !== ''): ?><dt class="text-stone-light"><?= e($d['works']['year']) ?></dt><dd><?= e($year) ?></dd><?php endif; ?>
-        <?php if ($medium !== ''): ?><dt class="text-stone-light"><?= e($d['works']['medium']) ?></dt><dd><?= e($medium) ?></dd><?php endif; ?>
-        <dt class="text-stone-light"><?= e($d['works']['plates']) ?></dt><dd class="tabular-nums"><?= num(count($images), $l) ?></dd>
+      <dl class="mt-8 meta-list">
+        <?php if ($year !== ''): ?><dt><?= e($d['works']['year']) ?></dt><dd><?= e($year) ?></dd><?php endif; ?>
+        <?php if ($medium !== ''): ?><dt><?= e($d['works']['medium']) ?></dt><dd><?= e($medium) ?></dd><?php endif; ?>
+        <dt><?= e($d['works']['plates']) ?></dt><dd class="tabular-nums"><?= num(count($images), $l) ?></dd>
       </dl>
+      <div class="mt-6 flex flex-wrap gap-x-6 print:hidden">
+        <button type="button" data-lb-open="0" class="action link-quiet"><?= e($d['project']['view']) ?></button>
+        <a href="#index" class="action-quiet link-quiet"><?= e($d['project']['index']) ?> <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
     <?php if ($intro): ?>
     <div <?= rv(0.08) ?> class="prose-quiet lg:col-span-6 lg:col-start-7 lg:self-end">
@@ -55,20 +60,30 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   <?php endif; ?>
 
   <footer class="mt-28 border-t border-line pt-10 sm:mt-40">
-    <div <?= rv() ?> class="mb-10">
+    <div <?= rv() ?> id="index" class="mb-10 scroll-mt-24">
       <h2 class="eyebrow mb-5"><?= e($d['home']['plates']) ?></h2>
       <?= index_strip($images, $base, $l) ?>
     </div>
-    <div class="mt-16 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <a href="<?= e(href("/$l/works")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-stone link-quiet"><?= $back ?> <?= e($d['project']['back']) ?></a>
-      <?php if ($next): ?>
-        <a href="<?= e(href("/$l/works/" . $next['slug'])) ?>" class="group text-end">
-          <span class="eyebrow block"><?= e($d['project']['next']) ?></span>
-          <span class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e(t($next['title'], $l)) ?> <?= $arrow ?></span>
-        </a>
-      <?php else: ?>
-        <a href="<?= e(href("/$l/about")) ?>" class="inline-flex min-h-11 items-center font-sans text-ui text-ink link-quiet"><?= e($d['about']['title']) ?> <?= $arrow ?></a>
-      <?php endif; ?>
-    </div>
+    <nav class="mt-16 grid gap-8 sm:grid-cols-3 sm:items-end" aria-label="<?= e($d['project']['more']) ?>">
+      <div>
+        <?php if ($prev): ?>
+          <a href="<?= e(href("/$l/works/" . $prev['slug'])) ?>" rel="prev" class="group block">
+            <span class="eyebrow block"><?= e($d['project']['prev']) ?></span>
+            <span class="<?= $fontTitle ?> mt-1 block text-lede text-ink"><span aria-hidden="true"><?= $back ?></span> <?= e(t($prev['title'], $l)) ?></span>
+          </a>
+        <?php endif; ?>
+      </div>
+      <a href="<?= e(href("/$l/works")) ?>" class="action-quiet link-quiet w-fit sm:justify-self-center"><?= e($d['project']['back']) ?></a>
+      <div class="sm:text-end">
+        <?php if ($next): ?>
+          <a href="<?= e(href("/$l/works/" . $next['slug'])) ?>" rel="next" class="group block">
+            <span class="eyebrow block"><?= e($d['project']['next']) ?></span>
+            <span class="<?= $fontTitle ?> mt-1 block text-lede text-ink"><?= e(t($next['title'], $l)) ?> <span aria-hidden="true"><?= $arrow ?></span></span>
+          </a>
+        <?php else: ?>
+          <a href="<?= e(href("/$l/about")) ?>" class="action link-quiet"><?= e($d['about']['title']) ?> <span aria-hidden="true"><?= $arrow ?></span></a>
+        <?php endif; ?>
+      </div>
+    </nav>
   </footer>
 </article>

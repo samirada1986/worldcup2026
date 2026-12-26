@@ -64,11 +64,11 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
 <body class="<?= $l === 'fa' ? 'font-fa' : 'font-sans' ?>">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-paper focus:px-4 focus:py-2 focus:text-ui"><?= e($d['skip']) ?></a>
 
-<header data-header data-scrolled="false" data-open="false" class="group/h sticky top-0 z-50 bg-paper transition-colors duration-500">
+<header data-header data-scrolled="false" class="group/h relative z-50 bg-paper md:sticky md:top-0 transition-colors duration-500">
   <div class="mx-auto flex max-w-wide items-center justify-between border-b border-transparent px-6 py-5 transition-[padding,border-color] duration-500 group-data-[scrolled=true]/h:border-line/70 group-data-[scrolled=true]/h:py-3.5 sm:px-10">
     <a href="<?= e(href("/$l")) ?>" class="group -my-3 flex flex-col py-3 leading-none">
       <span class="<?= $fontTitle ?> text-body tracking-tight text-ink"><?= e($name) ?></span>
-      <span class="eyebrow mt-1 hidden sm:block"><?= e($role) ?></span>
+      <span class="eyebrow mt-1 hidden lg:block"><?= e($role) ?></span>
     </a>
 
     <nav class="hidden items-center gap-7 md:flex" aria-label="<?= e($d['menu']) ?>">
@@ -80,25 +80,18 @@ $themeBtn = static fn(string $cls) => '<button type="button" hidden data-theme-t
       <?= $themeBtn('-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide text-stone transition-colors hover:text-ink') ?>
     </nav>
 
-    <button type="button" data-menu-toggle class="relative z-50 -me-2 flex h-11 w-11 items-center justify-center md:hidden" aria-expanded="false" aria-label="<?= e($d['menu']) ?>" data-label-open="<?= e($d['menu']) ?>" data-label-close="<?= e($d['close']) ?>">
-      <span class="flex flex-col gap-[5px]">
-        <span class="block h-px w-6 bg-ink transition-transform duration-300 group-data-[open=true]/h:translate-y-[6px] group-data-[open=true]/h:rotate-45"></span>
-        <span class="block h-px w-6 bg-ink transition-opacity duration-300 group-data-[open=true]/h:opacity-0"></span>
-        <span class="block h-px w-6 bg-ink transition-transform duration-300 group-data-[open=true]/h:-translate-y-[6px] group-data-[open=true]/h:-rotate-45"></span>
-      </span>
-    </button>
+    <div class="flex items-center gap-4 md:hidden">
+      <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="inline-flex min-h-11 min-w-11 items-center justify-center font-sans text-meta text-stone transition-colors hover:text-ink"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
+      <?= $themeBtn('min-h-11 min-w-11 font-sans text-meta text-stone transition-colors hover:text-ink') ?>
+    </div>
   </div>
 
-  <div class="invisible fixed inset-0 z-40 bg-paper opacity-0 transition-[opacity,visibility] duration-500 group-data-[open=true]/h:visible group-data-[open=true]/h:opacity-100 md:hidden">
-    <nav class="flex h-full flex-col justify-center gap-1 px-8" aria-label="<?= e($d['menu']) ?>">
-      <?php foreach ($items as $i => [$label, $h]): ?>
-        <a href="<?= e(href($h)) ?>" style="--i:<?= 120 + $i * 55 ?>ms" class="translate-y-3 font-serif text-display-md tracking-tight opacity-0 transition-all duration-500 group-data-[open=true]/h:translate-y-0 group-data-[open=true]/h:opacity-100 group-data-[open=true]/h:[transition-delay:var(--i)] <?= $isActive($h) ? 'text-ink' : 'text-stone' ?>"><?= e($label) ?></a>
-      <?php endforeach; ?>
-      <div class="rule-clay mt-8"></div>
-      <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="mt-6 w-fit py-2 font-sans text-ui uppercase tracking-[0.2em] text-stone"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
-      <?= $themeBtn('mt-2 w-fit py-2 text-start font-sans text-ui uppercase tracking-[0.2em] text-stone') ?>
-    </nav>
-  </div>
+  <!-- Phones: the same few destinations, always visible (no hidden menu). -->
+  <nav class="no-scrollbar mx-auto flex max-w-wide gap-4 overflow-x-auto sm:gap-6 border-b border-line px-6 md:hidden" aria-label="<?= e($d['menu']) ?>">
+    <?php foreach ($items as [$label, $h]): $on = $isActive($h); ?>
+      <a href="<?= e(href($h)) ?>" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border-b font-sans text-meta tracking-wide transition-colors <?= $on ? 'border-ink text-ink' : 'border-transparent text-stone hover:text-ink' ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+    <?php endforeach; ?>
+  </nav>
 </header>
 
 <main id="main" class="page-in"><?= $body ?></main>

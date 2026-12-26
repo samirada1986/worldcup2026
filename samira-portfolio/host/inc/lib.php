@@ -333,7 +333,12 @@ function img(array $im, string $alt, string $sizes, string $class = 'h-auto w-fu
     $h = (int)($im['h'] ?? 0);
     $srcset = '';
     if (!empty($im['sm']) && $w > 640) {
-        $srcset = ' srcset="' . e(asset($im['sm'])) . ' 640w, ' . e(asset($im['src'])) . ' ' . $w . 'w" sizes="' . e($sizes) . '"';
+        $set = [e(asset($im['sm'])) . ' 640w'];
+        if (!empty($im['md']) && $w > 1280) {
+            $set[] = e(asset($im['md'])) . ' 1280w';
+        }
+        $set[] = e(asset($im['src'])) . ' ' . $w . 'w';
+        $srcset = ' srcset="' . implode(', ', $set) . '" sizes="' . e($sizes) . '"';
     }
     return '<img src="' . e(asset($im['src'])) . '"' . $srcset . ' alt="' . e($alt) . '"'
         . ($w ? ' width="' . $w . '" height="' . $h . '"' : '')

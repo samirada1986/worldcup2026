@@ -404,7 +404,13 @@ function store_upload(array $file, string $folder): array
         imagejpeg(fit_width($large, SMALL_WIDTH), "$dir/$base-640.jpg", 84);
         $sm = "media/u/$folder/$base-640.jpg";
     }
-    return ['id' => new_id(), 'src' => "media/u/$folder/$base.jpg", 'sm' => $sm, 'w' => imagesx($large), 'h' => imagesy($large)];
+    // A middle size for laptops, so only large screens fetch the full file.
+    $md = null;
+    if (imagesx($large) > 1600) {
+        imagejpeg(fit_width($large, 1280), "$dir/$base-1280.jpg", 86);
+        $md = "media/u/$folder/$base-1280.jpg";
+    }
+    return ['id' => new_id(), 'src' => "media/u/$folder/$base.jpg", 'sm' => $sm, 'md' => $md, 'w' => imagesx($large), 'h' => imagesy($large)];
 }
 
 /**
@@ -451,7 +457,7 @@ function fit_width(GdImage $img, int $max): GdImage
 /** Delete a photograph uploaded through the admin (never anything outside media/u/). */
 function delete_upload(?array $im): void
 {
-    foreach ([$im['src'] ?? null, $im['sm'] ?? null] as $rel) {
+    foreach ([$im['src'] ?? null, $im['sm'] ?? null, $im['md'] ?? null] as $rel) {
         if (!$rel || !str_starts_with($rel, 'media/u/')) {
             continue;
         }
