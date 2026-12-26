@@ -12,6 +12,7 @@ import { join, extname, basename, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import createJiti from "jiti";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT = join(ROOT, "dist/host");
@@ -20,10 +21,13 @@ const SRC = join(ROOT, "host");
 const CONTENT = join(ROOT, "src/content");
 const PUBLIC = join(ROOT, "public");
 
-// Words that belong to unreleased work. Nothing in the package may contain them.
+// Conatus was released on 26 Dec 2026. PUBLISH_CONATUS=false builds a package without it, and then
+// no file in the package may mention it (the guard in step 6).
+const PUBLISH_CONATUS = process.env.PUBLISH_CONATUS !== "false";
 const PRIVATE_TERMS = [/conatus/i, /کوناتوس/, /cancer/i, /سرطان/, /tumou?r/i, /تومور/, /chemotherap/i];
-const mentionsPrivate = (v) => PRIVATE_TERMS.some((re) => re.test(JSON.stringify(v)));
+const mentionsPrivate = (v) => !PUBLISH_CONATUS && PRIVATE_TERMS.some((re) => re.test(JSON.stringify(v)));
 
+const mentionsConatus = (v) => PRIVATE_TERMS.some((re) => re.test(JSON.stringify(v)));
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const writeJson = (p, v) => {
   mkdirSync(dirname(p), { recursive: true });
@@ -100,10 +104,12 @@ const site = {
   email: settings.email,
   instagram: settings.instagram,
   home_lede: { en: "People and their surroundings; everyday moments and lived experience.", fa: "انسان و محیط پیرامونش؛ لحظه‌های روزمره و تجربه‌های زیسته." },
-  works_intro: {
-    en: "Documentary and street photography: people and their surroundings, everyday moments and lived experience.",
-    fa: "عکاسیِ مستند و خیابانی: انسان و محیط پیرامونش، لحظه‌های روزمره و تجربه‌های زیسته.",
-  },
+  works_intro: PUBLISH_CONATUS
+    ? { en: "Conatus, an ongoing project, and documentary and street photography.", fa: "کوناتوس، پروژه‌ای در جریان، و عکاسیِ مستند و خیابانی." }
+    : {
+        en: "Documentary and street photography: people and their surroundings, everyday moments and lived experience.",
+        fa: "عکاسیِ مستند و خیابانی: انسان و محیط پیرامونش، لحظه‌های روزمره و تجربه‌های زیسته.",
+      },
   contact_intro: {
     en: "For exhibitions, commissions, writing or studio enquiries, please get in touch.",
     fa: "برای نمایشگاه، سفارش اثر، نوشتن یا هر پرسشِ استودیویی، در تماس باشید.",
@@ -119,7 +125,9 @@ const site = {
   themes: { en: keep(about.themes.en), fa: keep(about.themes.fa) },
   education: { en: about.education.en, fa: about.education.fa },
   cv: {
-    projects: { en: ["Documentary & street photography"], fa: ["عکاسیِ مستند و خیابانی"] },
+    projects: PUBLISH_CONATUS
+      ? { en: ["Conatus — ongoing (2025–)", "Documentary & street photography"], fa: ["کوناتوس — در حال انجام (۱۴۰۴–)", "عکاسیِ مستند و خیابانی"] }
+      : { en: ["Documentary & street photography"], fa: ["عکاسیِ مستند و خیابانی"] },
     exhibitions: settings.cv.exhibitions,
     publications: settings.cv.publications,
     awards: settings.cv.awards,
@@ -157,8 +165,43 @@ for (const f of projectFiles) {
   });
 }
 
+// Conatus lives in src/content/conatus.ts (an essay in chapters). The PHP site shows it in the
+// "archive" layout: each chapter's own text sits beside its first photograph, in her order.
+if (PUBLISH_CONATUS) {
+  const { conatus: c } = createJiti(import.meta.url, { interopDefault: true })(join(CONTENT, "conatus.ts"));
+  // The cover opens the project (as on the Next.js page), so it is plate 01 here.
+  const images = [{ im: c.cover, ch: null }];
+  for (const ch of c.chapters) {
+    ch.images.forEach((im, k) => images.push({ im, ch: k === 0 ? ch : null }));
+  }
+  const out = [];
+  for (const { im, ch } of images) {
+    const stored = await photo(im.src.replace(/^\//, ""), "media" + im.src);
+    const text = ch && {
+      en: [ch.kicker?.en ?? ch.title.en, ...(ch.quote ? [`“${ch.quote.text.en}” — ${ch.quote.source.en}`] : []), ...ch.text.en],
+      fa: [ch.kicker?.fa ?? ch.title.fa, ...(ch.quote ? [`«${ch.quote.text.fa}» — ${ch.quote.source.fa}`] : []), ...ch.text.fa],
+    };
+    out.push({ id: id(im.src), ...stored, hint: "auto", alt: pickPair(im.alt), caption: pickPair(im.caption), ...(text ? { text } : {}) });
+    photos++;
+  }
+  writeJson(join(OUT, "seed/projects/conatus.json"), {
+    slug: "conatus", published: true, featured: false, order: 2, layout: "archive", status: c.status ?? "ongoing",
+    title: pickPair(c.title), kicker: pickPair(c.kicker), year: pickPair(c.year), medium: pickPair(c.medium),
+    intro: { en: c.intro.en, fa: c.intro.fa }, cover: "media" + c.cover.src, images: out,
+    statement: { en: [...c.statement.en, ...c.context.en], fa: [...c.statement.fa, ...c.context.fa] },
+    seo: { title: { en: "", fa: "" }, description: { en: c.intro.en[0], fa: c.intro.fa[0] } },
+  });
+}
+
 const notes = (journal.notes ?? []).filter((n) => !mentionsPrivate(n)).map((n) => ({ ...n, published: true }));
 writeJson(join(OUT, "seed/notes.json"), notes);
+// Content added after the first release, imported once into sites that are already installed.
+if (PUBLISH_CONATUS) {
+  writeJson(join(OUT, "seed/additions.json"), {
+    projects: ["conatus"],
+    notes: notes.filter((n) => mentionsConatus(n)).map((n) => n.slug),
+  });
+}
 
 // Social preview card.
 mkdirSync(join(OUT, "media/og"), { recursive: true });
@@ -167,12 +210,13 @@ copyFileSync(join(PUBLIC, "og/default.jpg"), join(OUT, "media/og/default.jpg"));
 // Short installation guide inside the package (served pages never link to it; .htaccess denies *.md).
 copyFileSync(join(ROOT, "docs/host/README.fa.md"), join(OUT, "README.fa.md"));
 
-// 6. Guard: no file in the package may mention unreleased work.
+// 6. Guard (only when Conatus is switched off): no file in the package may mention it.
 const TEXT = new Set([".php", ".json", ".js", ".css", ".md", ".txt", ".html", ".xml", ".svg", ".ini", ""]);
 const hits = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
+    if (PUBLISH_CONATUS) return;
     if (statSync(p).isDirectory()) { walk(p); continue; }
     if (!TEXT.has(extname(p)) && !name.startsWith(".")) continue;
     const body = readFileSync(p, "utf8");
@@ -180,7 +224,7 @@ const hits = [];
     if (re) hits.push(`  ${p.slice(OUT.length + 1)}  (${re})`);
   }
 })(OUT);
-if (hits.length) {
+if (!PUBLISH_CONATUS && hits.length) {
   console.error(`\n[build-host] STOPPED: ${hits.length} file(s) mention unreleased work:\n${hits.join("\n")}\n`);
   process.exit(1);
 }
@@ -188,5 +232,5 @@ if (hits.length) {
 // 7. Zip with the site files at the top level, ready to extract into public_html.
 execFileSync("zip", ["-q", "-r", "-X", ZIP, "."], { cwd: OUT });
 const mb = (statSync(ZIP).size / 1048576).toFixed(1);
-console.log(`[build-host] ok: ${projectFiles.length} project file(s), ${photos} photographs, ${notes.length} note(s); nothing unreleased in the package`);
+console.log(`[build-host] ok: ${projectFiles.length + (PUBLISH_CONATUS ? 1 : 0)} project(s), ${photos} photographs, ${notes.length} note(s)${PUBLISH_CONATUS ? "; Conatus included" : "; Conatus left out"}`);
 console.log(`[build-host] ${ZIP.slice(ROOT.length)}  (${mb} MB)`);

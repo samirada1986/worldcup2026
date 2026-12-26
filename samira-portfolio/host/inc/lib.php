@@ -125,6 +125,7 @@ function read_json_file(string $file, mixed $default = null): mixed
 function ensure_data(): void
 {
     if (is_file(DATA_DIR . '/site.json')) {
+        import_new_seed();
         return;
     }
     if (!is_dir(SEED_DIR)) {
@@ -144,6 +145,53 @@ function ensure_data(): void
     $copy(SEED_DIR, DATA_DIR);
     if (!is_file(DATA_DIR . '/site.json')) {
         throw new RuntimeException('Cannot write data/ — check folder permissions.');
+    }
+}
+
+/**
+ * Projects and notes added in a later upload package (listed in seed/additions.json) are copied
+ * into an existing site once. Nothing already in data/ is overwritten, and something the artist
+ * later deletes in the admin is not brought back (data/imported.json remembers what was copied).
+ */
+function import_new_seed(): void
+{
+    $list = read_json_file(SEED_DIR . '/additions.json', null);
+    if (!is_array($list)) {
+        return;
+    }
+    $doneFile = DATA_DIR . '/imported.json';
+    $done = read_json_file($doneFile, []);
+    $changed = false;
+    foreach ($list['projects'] ?? [] as $slug) {
+        $key = "project:$slug";
+        if (in_array($key, $done, true) || !preg_match('/^[a-z0-9-]+$/', (string)$slug)) {
+            continue;
+        }
+        $from = SEED_DIR . "/projects/$slug.json";
+        $to = DATA_DIR . "/projects/$slug.json";
+        if (is_file($from) && !is_file($to)) {
+            @copy($from, $to);
+        }
+        $done[] = $key;
+        $changed = true;
+    }
+    $want = array_values(array_filter((array)($list['notes'] ?? []), static fn($n) => !in_array("note:$n", $done, true)));
+    if ($want) {
+        $notes = read_json_file(DATA_DIR . '/notes.json', []);
+        $have = array_column($notes, 'slug');
+        foreach (read_json_file(SEED_DIR . '/notes.json', []) as $n) {
+            if (in_array($n['slug'] ?? '', $want, true) && !in_array($n['slug'], $have, true)) {
+                $notes[] = $n;
+            }
+        }
+        @file_put_contents(DATA_DIR . '/notes.json', json_encode($notes, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", LOCK_EX);
+        foreach ($want as $n) {
+            $done[] = "note:$n";
+        }
+        $changed = true;
+    }
+    if ($changed) {
+        @file_put_contents($doneFile, json_encode($done, JSON_UNESCAPED_SLASHES) . "\n", LOCK_EX);
     }
 }
 

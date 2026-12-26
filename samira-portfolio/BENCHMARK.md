@@ -55,7 +55,7 @@ Weights: artwork presentation 25 · usability & navigation 20 · visual design 1
 | **Samira — before** | 8 | 7 | 8 | 6 | 8 | 8 | 9 | 7 | **7.5** |
 | **Samira — after** | 8.5 | 9 | 8 | 8 | 9 | 9 | 9 | 7 | **8.5** |
 
-Samira's identity stays at 7. That's a content limit, not a design one: the artist statement is optional and empty, and only one series is published.
+Samira's identity stays at 7. That's a content limit, not a design one: the site-wide artist statement is optional and still empty. (Scores were taken with one series published; Conatus was released afterwards, on the same day, with its statement and two journal notes.)
 
 ## Strengths, failures, transferable patterns
 

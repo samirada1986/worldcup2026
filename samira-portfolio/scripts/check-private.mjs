@@ -7,8 +7,8 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 
-if (process.env.NEXT_PUBLIC_PUBLISH_CONATUS === "true") {
-  console.log("[check-private] release switch is ON: skipping");
+if (process.env.NEXT_PUBLIC_PUBLISH_CONATUS !== "false") {
+  console.log("[check-private] Conatus is released: nothing to check");
   process.exit(0);
 }
 
