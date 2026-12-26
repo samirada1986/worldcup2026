@@ -72,3 +72,13 @@ Samira's identity stays at 7. That's a content limit, not a design one: the site
 | Missing `alt` on artwork | Soth, Tillmans, SKJ | Avoided: alt is a field per photo in the admin |
 | Thumbnail walls (280 images, 5.4 MB) | SKJ | Avoided: home uses three plates |
 | Keyboard viewer that needs a click first | Ricciardi (ArrowRight on load did nothing) | Ours: focus moves into the viewer; Back, Escape and arrows work, RTL-aware |
+
+## Curator / residency pass (checked 26 Dec 2026)
+
+Verified from the source:
+- Circulation(s), 2026 edition call (closed 15 Jul 2025): biography of about 10 lines, one series only, text of about 20 lines, max 20 images, optional supplement of up to 10 pages (scenography, past exhibition views); video, installation and sound accepted; AI use must be declared.
+- Jan van Eyck: selection on project plans, motivation and documentation of work; the call for 2028 residencies ran 5 Oct – 1 Dec 2026. The detailed upload list was not reached.
+
+Not verified: laiaabril.com (bot check) and mariesjovold.no (rate limited); claims about their structure come from the brief.
+
+Design decisions (opinion, not requirements): Works / Practice / About / Contact; project pages carry statement, technical information, installation views and PDF, each hidden until filled in.
