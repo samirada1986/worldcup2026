@@ -11,7 +11,7 @@ $arrow = $l === 'fa' ? '←' : '→';
   </div>
 
   <ul class="mt-10 grid gap-x-8 gap-y-14 border-t border-line pt-10 <?= count($projects) > 1 ? 'sm:grid-cols-2' : 'max-w-3xl' ?>">
-    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); $on = ($p['status'] ?? '') === 'ongoing' && !preg_match('/ongoing|ادامه/iu', $year) ? $d['works']['ongoing'] : ''; ?>
+    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); $on = ($p['status'] ?? '') === 'ongoing' && !preg_match('/ongoing|تاکنون|ادامه/iu', $year) ? $d['works']['ongoing'] : ''; ?>
       <li>
         <a href="<?= e(href("/$l/works/" . $p['slug'])) ?>" class="group block">
           <span class="work-cell">
