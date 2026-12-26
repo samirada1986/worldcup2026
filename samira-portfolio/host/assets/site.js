@@ -133,6 +133,13 @@
       try { history.pushState(null, '', v === 'index' ? '#index' : (cur ? '#plate-' + (cur + 1) : location.pathname + location.search)); } catch (e) {}
       paintView(v);
     };
+    // Leaving full screen keeps the photograph that was last looked at.
+    g.syncFromViewer = function (i) {
+      if (i === cur || g.getAttribute('data-view') !== 'single') return null;
+      show(i);
+      remember();
+      return lis[cur].querySelector('.g-photo');
+    };
     g.classList.add('is-live');
     g.querySelector('[data-g-bar]').hidden = false;
     show(0);
@@ -305,6 +312,9 @@
     vid.pause();
     box.style.opacity = '0';
     doc.removeEventListener('keydown', onKey);
+    var gal = doc.querySelector('[data-gallery]');
+    var seen = gal && gal.syncFromViewer && gal.syncFromViewer(index);
+    if (seen) returnFocus = seen;
     setTimeout(function () {
       box.style.display = 'none';
       doc.body.style.overflow = '';

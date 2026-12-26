@@ -39,7 +39,7 @@ $ig = instagram_handle();
     <div class="max-w-reading lg:col-span-7 lg:col-start-6">
       <div class="prose-quiet"><?php foreach ($intro as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
       <p class="mt-4 flex flex-wrap gap-x-8">
-        <a href="<?= e(href("/$l/about")) ?>" class="action link-quiet"><?= e($d['home']['more']) ?></a>
+        <a href="<?= e(href("/$l/about")) ?>" class="action link-quiet"><?= e($d['home']['bio']) ?></a>
         <a href="<?= e(href("/$l/cv")) ?>" class="action-quiet link-quiet"><?= e($d['cv']['title']) ?></a>
         <?php if (!empty($s['email'])): ?><a href="mailto:<?= e($s['email']) ?>" class="action-quiet link-quiet"><?= e($d['contact']['email']) ?></a><?php endif; ?>
         <?php if ($ig !== ''): ?><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="action-quiet link-quiet"><?= e($d['contact']['instagram']) ?></a><?php endif; ?>

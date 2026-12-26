@@ -5,12 +5,9 @@ $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $arrow = $l === 'fa' ? '←' : '→';
 ?>
 <div class="page-wide">
-  <div <?= rv() ?> class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-8">
-    <h1 class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e($d['works']['title']) ?></h1>
-    <?php if (t($s['works_intro'] ?? null, $l) !== ''): ?><p class="caption max-w-reading"><?= e(t($s['works_intro'], $l)) ?></p><?php endif; ?>
-  </div>
+  <?php $wi = t($s['works_intro'] ?? null, $l); echo page_head($d['works']['title'], $l, $wi !== '' ? '<p class="caption max-w-reading">' . e($wi) . '</p>' : ''); ?>
 
-  <ul class="mt-10 grid gap-x-8 gap-y-14 border-t border-line pt-10 <?= count($projects) > 1 ? 'sm:grid-cols-2' : 'max-w-3xl' ?>">
+  <ul class="grid gap-x-8 gap-y-14 <?= count($projects) > 1 ? 'sm:grid-cols-2' : 'max-w-3xl' ?>">
     <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); $on = ($p['status'] ?? '') === 'ongoing' && !preg_match('/ongoing|تاکنون|ادامه/iu', $year) ? $d['works']['ongoing'] : ''; ?>
       <li>
         <a href="<?= e(href("/$l/works/" . $p['slug'])) ?>" class="group block">
@@ -21,7 +18,8 @@ $arrow = $l === 'fa' ? '←' : '→';
             <span class="caption tabular-nums text-stone-light"><?= plate_no($k, $l) ?></span>
             <span>
               <span class="<?= $fontTitle ?> block text-lede text-ink"><?= e(t($p['title'], $l)) ?></span>
-              <span class="caption block"><?= e(implode(' · ', array_filter([$on, $year, $medium, sprintf($d['home']['photos'], num(count(artworks($p)), $l))]))) ?></span>
+              <span class="caption block"><?= e(implode(' · ', array_filter([$on, $year, sprintf($d['home']['photos'], num(count(artworks($p)), $l))]))) ?></span>
+              <?php if ($medium !== ''): ?><span class="caption block text-stone-light"><?= e($medium) ?></span><?php endif; ?>
             </span>
           </span>
         </a>

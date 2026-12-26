@@ -4,17 +4,15 @@ $s = site_data();
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $portrait = $s['portrait'] ?? null;
 ?>
-<div class="mx-auto max-w-wide px-6 pt-16 sm:px-10 sm:pt-24">
-  <div <?= rv() ?>><p class="eyebrow"><?= e($d['about']['title']) ?></p></div>
+<div class="page-wide">
+  <?= page_head($d['about']['title'], $l) ?>
 
-  <div class="mt-8 grid gap-12 <?= !empty($portrait['src']) ? 'lg:grid-cols-[1.4fr_1fr]' : '' ?> lg:gap-20">
+  <div class="grid gap-10 <?= !empty($portrait['src']) ? 'lg:grid-cols-[1.4fr_1fr]' : '' ?> lg:gap-20">
     <div>
-      <div <?= rv() ?>>
-        <h1 class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e(t($s['name'] ?? null, $l)) ?></h1>
-        <p class="mt-3 font-serif text-body text-stone"><?= e(t($s['role'] ?? null, $l)) ?> · <?= e(t($s['location'] ?? null, $l)) ?></p>
-      </div>
+      <p class="<?= $fontTitle ?> text-lede text-ink"><?= e(t($s['name'] ?? null, $l)) ?></p>
+      <p class="caption mt-1"><?= e(t($s['role'] ?? null, $l)) ?> · <?= e(t($s['location'] ?? null, $l)) ?></p>
 
-      <div <?= rv(0.08) ?> class="prose-quiet mt-10 max-w-reading">
+      <div <?= rv(0.08) ?> class="prose-quiet mt-6 max-w-reading">
         <?php foreach (tl($s['bio_short'] ?? null, $l) ?: tl($s['biography'] ?? null, $l) as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
       </div>
 
@@ -41,7 +39,7 @@ $portrait = $s['portrait'] ?? null;
     </div>
 
     <?php if (!empty($portrait['src'])): ?>
-    <div <?= rv(0.12) ?>>
+    <div <?= rv(0.12) ?> class="order-first w-full max-w-[16rem] lg:order-none lg:max-w-none">
       <div class="relative bg-paper-deep lg:sticky lg:top-28" style="max-width:<?= (int)$portrait['w'] ?>px">
         <?= img($portrait, t($portrait['alt'] ?? null, $l), '(max-width:1024px) 100vw, 40vw') ?>
       </div>

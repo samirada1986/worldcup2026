@@ -28,12 +28,12 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
   <script type="application/json" data-lb-items><?= lightbox_json($images, $l) ?></script>
 
-  <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-4 print:pt-0">
-    <div>
-      <h1 class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e(t($p['title'], $l)) ?></h1>
-      <p class="caption mt-1"><?= e(implode(' · ', array_filter([($p['status'] ?? '') === 'ongoing' ? $d['works']['ongoing'] : t($p['kicker'] ?? null, $l), $year, $medium]))) ?></p>
-    </div>
-    <?php if (tl($p['statement'] ?? null, $l)): ?><a href="#statement" data-open="statement" class="action link-quiet"><?= e($d['files']['read']) ?></a><?php endif; ?>
+  <header class="pt-6 print:pt-0">
+    <h1 class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e(t($p['title'], $l)) ?></h1>
+    <p class="mt-1 flex flex-wrap items-center gap-x-6">
+      <span class="caption"><?= e(implode(' · ', array_filter([($p['status'] ?? '') === 'ongoing' ? (preg_match('/ongoing|تاکنون|ادامه/iu', $year) ? '' : $d['works']['ongoing']) : t($p['kicker'] ?? null, $l), $year, $medium]))) ?></span>
+      <?php if (tl($p['statement'] ?? null, $l)): ?><a href="#statement" data-open="statement" class="action link-quiet"><?= e($d['files']['read']) ?></a><?php endif; ?>
+    </p>
   </header>
 
   <?= gallery($images, $l) ?>

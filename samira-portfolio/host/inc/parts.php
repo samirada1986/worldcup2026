@@ -49,6 +49,12 @@ function film(array $im, int $i, string $l): string
  * index of all of them. The markup is a plain ordered list, so without JavaScript every photograph
  * (and its text) is simply shown one after another; assets/site.js adds the two views.
  */
+/** The one page heading every inner page shares: same position, size and rule. */
+function page_head(string $title, string $l, string $aside = ''): string
+{
+    return '<header class="page-head"><h1 class="' . ($l === 'fa' ? 'font-fa' : 'font-serif') . ' text-display-md font-light text-ink">' . e($title) . '</h1>' . $aside . '</header>';
+}
+
 function gallery(array $images, string $l): string
 {
     $g = dict($l)['gallery'];
@@ -78,12 +84,20 @@ function gallery(array $images, string $l): string
         }
     }
     $btn = static fn(string $attr, string $label) => '<button type="button" ' . $attr . '>' . e($label) . '</button>';
-    return '<div class="gallery" data-gallery data-of="' . e($g['of']) . '">'
+    // The tallest work sets the phone stage height, so wide photographs leave no empty band.
+    $ratio = 0.5;
+    foreach ($images as $im) {
+        $ratio = max($ratio, min(1.5, (int)($im['h'] ?? 2) / max(1, (int)($im['w'] ?? 3))));
+    }
+    $lb = dict($l)['lb'];
+    $step = static fn(int $dir, string $label, string $glyph) => '<button type="button" data-g-step="' . $dir . '" aria-label="' . e($label) . '" title="' . e($label) . '"><span aria-hidden="true">' . $glyph . '</span></button>';
+    return '<div class="gallery" data-gallery data-view="single" data-of="' . e($g['of']) . '" style="--r:' . round($ratio, 3) . '">'
         . '<div class="g-stage" data-g-stage><ol class="g-list">' . $items . '</ol></div>'
         . '<div class="g-bar" data-g-bar hidden>'
+        . '<div class="g-steps">' . ($n > 1 ? $step(-1, $lb['prev'], $l === 'fa' ? '→' : '←') : '')
         . '<p class="g-count" data-g-count aria-live="polite"></p>'
+        . ($n > 1 ? $step(1, $lb['next'], $l === 'fa' ? '←' : '→') : '') . '</div>'
         . '<div class="g-views" role="group" aria-label="' . e($g['view']) . '">' . $btn('data-g-view="single" aria-pressed="true"', $g['single']) . $btn('data-g-view="index" aria-pressed="false"', $g['index']) . '</div>'
-        . ($n > 1 ? '<div class="g-steps">' . $btn('data-g-step="-1"', dict($l)['lb']['prev']) . $btn('data-g-step="1"', dict($l)['lb']['next']) . '</div>' : '<div></div>')
         . '</div>'
         . ($notes !== '' ? '<div class="g-notes">' . $notes . '</div>' : '')
         . '</div>';

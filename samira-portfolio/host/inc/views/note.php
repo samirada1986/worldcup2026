@@ -3,7 +3,7 @@
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $back = ($l === 'fa' ? '→ ' : '← ') . $d['journal']['back'];
 ?>
-<article class="mx-auto max-w-3xl px-6 pt-16 sm:px-10 sm:pt-28">
+<article class="mx-auto max-w-3xl px-6 pt-8 sm:px-10">
   <div <?= rv() ?>>
     <a href="<?= e(href("/$l/journal")) ?>" class="eyebrow link-quiet"><?= e($back) ?></a>
     <p class="eyebrow mt-10"><?= e(t($n['kicker'] ?? null, $l)) ?></p>

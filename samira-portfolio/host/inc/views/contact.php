@@ -6,16 +6,10 @@ $c = $d['contact'];
 $ig = instagram_handle();
 $field = 'w-full border-b border-line bg-transparent py-3 font-sans text-body text-ink placeholder:text-stone-light focus:border-ink focus:outline-none transition-colors';
 ?>
-<div class="mx-auto max-w-wide px-6 pt-16 sm:px-10 sm:pt-24">
-  <div <?= rv() ?> class="max-w-3xl">
-    <p class="eyebrow"><?= e($c['title']) ?></p>
-    <h1 class="<?= $fontTitle ?> mt-4 text-display-md font-light text-ink"><?= e($c['title']) ?></h1>
-    <?php if (t($s['contact_intro'] ?? null, $l) !== ''): ?>
-      <p class="prose-quiet mt-6 max-w-reading"><span class="font-serif text-stone"><?= e(t($s['contact_intro'], $l)) ?></span></p>
-    <?php endif; ?>
-  </div>
+<div class="page-wide">
+  <?php $ci = t($s['contact_intro'] ?? null, $l); echo page_head($c['title'], $l, $ci !== '' ? '<p class="caption max-w-reading">' . e($ci) . '</p>' : ''); ?>
 
-  <div class="mt-16 grid gap-14 border-t border-line pt-14 lg:grid-cols-[1fr_1.2fr] lg:gap-24">
+  <div class="grid gap-12 lg:grid-cols-2 lg:gap-24">
     <div <?= rv() ?>>
       <dl class="flex flex-col gap-8">
         <?php if (!empty($s['email'])): ?>
@@ -35,7 +29,7 @@ $field = 'w-full border-b border-line bg-transparent py-3 font-sans text-body te
     </div>
 
     <details id="form" class="scroll-mt-28"<?= $status ? ' open' : '' ?>>
-      <summary class="action cursor-pointer"><?= e($d['files']['form']) ?></summary>
+      <summary class="button-line font-sans text-ui"><?= e($d['files']['form']) ?></summary>
       <div class="pt-6">
       <?php if ($status === 'ok'): ?>
         <p role="status" class="<?= $fontTitle ?> text-lede text-ink"><?= e($c['sent']) ?></p>

@@ -2,11 +2,9 @@
 /** @var string $l @var array $d @var array $notes */
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 ?>
-<div class="mx-auto max-w-wide px-6 pt-16 sm:px-10 sm:pt-24">
-  <div <?= rv() ?> class="max-w-3xl">
-    <h1 class="<?= $fontTitle ?> mt-4 text-display-md font-light text-ink"><?= e($d['journal']['title']) ?></h1>
-  </div>
-  <div class="mt-14 sm:mt-20">
+<div class="page-wide">
+  <?= page_head($d['journal']['title'], $l) ?>
+  <div>
     <?php foreach ($notes as $n): ?>
       <div <?= rv() ?>>
         <a href="<?= e(href("/$l/journal/" . $n['slug'])) ?>" class="group grid gap-4 border-t border-line py-10 sm:grid-cols-[0.5fr_1.5fr] sm:gap-10">

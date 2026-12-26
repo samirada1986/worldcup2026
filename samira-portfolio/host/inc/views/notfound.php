@@ -5,7 +5,7 @@
     <span class="mt-2 block font-fa text-stone" lang="fa" dir="rtl">این صفحه یافت نشد.</span>
   </h1>
   <div class="mt-8 flex gap-8">
-    <a href="<?= e(href('/en')) ?>" class="font-sans text-ui text-ink link-quiet" lang="en">Home →</a>
-    <a href="<?= e(href('/fa')) ?>" class="font-fa text-ui text-stone link-quiet" lang="fa">خانه ←</a>
+    <a href="<?= e(href('/en')) ?>" class="action link-quiet" lang="en">Home →</a>
+    <a href="<?= e(href('/fa')) ?>" class="action-quiet link-quiet font-fa" lang="fa">خانه ←</a>
   </div>
 </div>

@@ -61,6 +61,7 @@ $isHome = $path === "/$l";
     'jobTitle' => $role, 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tehran', 'addressCountry' => 'IR'],
     'email' => 'mailto:' . ($s['email'] ?? ''), 'url' => $url, 'sameAs' => array_values(array_filter([instagram_url()])),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+<script src="<?= e(asset('assets/boot.js')) ?>?v=<?= e(ASSET_VERSION) ?>"></script>
 <script defer src="<?= e(asset('assets/site.js')) ?>?v=<?= e(ASSET_VERSION) ?>"></script>
 </head>
 <body class="<?= $l === 'fa' ? 'font-fa' : 'font-sans' ?>">
@@ -97,30 +98,14 @@ $isHome = $path === "/$l";
 <main id="main" class="page-in"><?= $body ?></main>
 
 <?php if (!$isHome): ?>
-<footer class="mt-32 border-t border-line bg-paper">
-  <div class="mx-auto max-w-[96rem] px-6 py-16 sm:px-10">
-    <div class="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
-      <div>
-        <a href="<?= e(href("/$l")) ?>" class="<?= $fontTitle ?> -my-3 inline-block py-3 text-lede tracking-tight text-ink"><?= e($name) ?></a>
-        <?php if (t($s['footer_tagline'] ?? null, $l) !== ''): ?>
-          <p class="prose-quiet mt-4 max-w-xs"><span class="font-serif text-stone"><?= e(t($s['footer_tagline'], $l)) ?></span></p>
-        <?php endif; ?>
-      </div>
-      <nav class="flex flex-col" aria-label="<?= e($d['menu']) ?>">
-        <?php foreach ($items as [$label, $h]): ?>
-          <a href="<?= e(href($h)) ?>" class="-mx-3 w-fit px-3 py-3 font-sans text-ui text-stone transition-colors hover:text-ink"><?= e($label) ?></a>
-        <?php endforeach; ?>
-      </nav>
-      <div class="flex flex-col">
-        <?php if (!empty($s['email'])): ?><a href="mailto:<?= e($s['email']) ?>" class="-mx-3 w-fit px-3 py-3 font-sans text-ui text-stone transition-colors hover:text-ink"><?= e($s['email']) ?></a><?php endif; ?>
-        <?php if ($ig !== ''): ?><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="-mx-3 w-fit px-3 py-3 font-sans text-ui text-stone transition-colors hover:text-ink" dir="ltr">@<?= e($ig) ?></a><?php endif; ?>
-        <span class="font-sans text-ui text-stone-light"><?= e(t($s['location'] ?? null, $l)) ?></span>
-      </div>
+<footer class="mt-24 border-t border-line bg-paper">
+  <?php $tagline = t($s['footer_tagline'] ?? null, $l); if ($tagline !== ''): ?><p class="page-wide caption pt-6"><?= e($tagline) ?></p><?php endif; ?>
+  <div class="page-wide flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap gap-x-8">
+      <?php if (!empty($s['email'])): ?><a href="mailto:<?= e($s['email']) ?>" class="action-quiet link-quiet"><?= e($s['email']) ?></a><?php endif; ?>
+      <?php if ($ig !== ''): ?><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="action-quiet link-quiet" dir="ltr">@<?= e($ig) ?></a><?php endif; ?>
     </div>
-    <div class="mt-14 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-      <p class="font-sans text-caption text-stone-light">© <?= num((int)$year, $l) ?> <?= e($name) ?>. <?= e(sprintf($d['footer']['rights'], $name)) ?></p>
-      <p class="font-sans text-caption text-stone-light">Tehran · <?= e($year) ?></p>
-    </div>
+    <p class="font-sans text-caption text-stone-light">© <?= num((int)$year, $l) ?> <?= e($name) ?></p>
   </div>
 </footer>
 <?php endif; ?>
