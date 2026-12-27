@@ -190,6 +190,31 @@ function import_new_seed(): void
         }
         $changed = true;
     }
+    // Photographs added to a project that already exists: appended once, after the artist's own order.
+    foreach ($list['photos'] ?? [] as $slug => $ids) {
+        if (!preg_match('/^[a-z0-9-]+$/', (string)$slug)) {
+            continue;
+        }
+        $want = array_values(array_filter((array)$ids, static fn($i) => !in_array("photo:$i", $done, true)));
+        if (!$want) {
+            continue;
+        }
+        $to = DATA_DIR . "/projects/$slug.json";
+        $p = read_json_file($to, null);
+        $seed = read_json_file(SEED_DIR . "/projects/$slug.json", []);
+        if (is_array($p)) {
+            $have = array_column($p['images'] ?? [], 'id');
+            $add = array_filter($seed['images'] ?? [], static fn($im) => in_array($im['id'], $want, true) && !in_array($im['id'], $have, true));
+            if ($add) {
+                $p['images'] = array_merge($p['images'] ?? [], array_values($add));
+                @file_put_contents($to, json_encode($p, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", LOCK_EX);
+            }
+        }
+        foreach ($want as $i) {
+            $done[] = "photo:$i";
+        }
+        $changed = true;
+    }
     if ($changed) {
         @file_put_contents($doneFile, json_encode($done, JSON_UNESCAPED_SLASHES) . "\n", LOCK_EX);
     }

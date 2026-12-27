@@ -196,12 +196,12 @@ if (PUBLISH_CONATUS) {
 const notes = (journal.notes ?? []).filter((n) => !mentionsPrivate(n)).map((n) => ({ ...n, published: true }));
 writeJson(join(OUT, "seed/notes.json"), notes);
 // Content added after the first release, imported once into sites that are already installed.
-if (PUBLISH_CONATUS) {
-  writeJson(join(OUT, "seed/additions.json"), {
-    projects: ["conatus"],
-    notes: notes.filter((n) => mentionsConatus(n)).map((n) => n.slug),
-  });
-}
+const addedPhotos = ["camel-wall", "herd-road", "beach-picnic", "beach-jump", "road-goats", "market-mural", "mountain-tent", "ferris-wheel", "shore-sitting", "park-rocks", "lakeside-bench", "field-motion", "hill-door", "leaning-chair"];
+writeJson(join(OUT, "seed/additions.json"), {
+  projects: PUBLISH_CONATUS ? ["conatus"] : [],
+  notes: PUBLISH_CONATUS ? notes.filter((n) => mentionsConatus(n)).map((n) => n.slug) : [],
+  photos: { documentary: addedPhotos.map((name) => id(`/works/documentary/${name}.jpg`)) },
+});
 
 // Social preview card.
 mkdirSync(join(OUT, "media/og"), { recursive: true });
