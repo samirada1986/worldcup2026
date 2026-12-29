@@ -19,7 +19,7 @@ foreach ($all as $i => $x) {
     }
 }
 $url = site_url();
-$chaptered = ($p['layout'] ?? '') === 'archive' && array_filter($images, static fn($im) => !empty($im['text']));
+$chaptered = ($p['layout'] ?? '') === 'archive';
 $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => t($p['title'], $l), 'description' => $intro[0] ?? '',
        'author' => ['@type' => 'Person', 'name' => t($s['name'] ?? null, $l)], 'image' => array_map(static fn($im) => [
            '@type' => 'ImageObject', 'contentUrl' => $url . '/' . $im['src'], 'description' => t($im['alt'] ?? null, $l),
@@ -32,7 +32,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   <header class="pt-6 print:pt-0">
     <h1 class="<?= $fontTitle ?> text-display-md font-light text-ink"><?= e(t($p['title'], $l)) ?></h1>
     <p class="mt-1 flex flex-wrap items-center gap-x-6">
-      <span class="caption"><?= e(implode(' · ', array_filter([($p['status'] ?? '') === 'ongoing' ? (preg_match('/ongoing|تاکنون|ادامه/iu', $year) ? '' : $d['works']['ongoing']) : t($p['kicker'] ?? null, $l), $year, $medium]))) ?></span>
+      <span class="caption"><?= e(implode(' · ', array_filter([($p['status'] ?? '') === 'ongoing' ? (preg_match('/ongoing|تاکنون|ادامه|در حال/iu', $year) ? '' : $d['works']['ongoing']) : t($p['kicker'] ?? null, $l), $year, $medium]))) ?></span>
       <?php if (tl($p['statement'] ?? null, $l)): ?><a href="#statement" data-open="statement" class="action link-quiet"><?= e($d['files']['read']) ?></a><?php endif; ?>
     </p>
   </header>

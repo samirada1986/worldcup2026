@@ -166,8 +166,8 @@ for (const f of projectFiles) {
   });
 }
 
-// Conatus lives in src/content/conatus.ts (an essay in chapters). The PHP site shows it in the
-// "archive" layout: each chapter's own text sits beside its first photograph, in her order.
+// Conatus on the PHP site is, at the artist's request, only two works and the word "Ongoing": no essay,
+// chapters or statement. The full essay and the other images stay in src/content and public/.
 if (PUBLISH_CONATUS) {
   const { conatus: c } = createJiti(import.meta.url, { interopDefault: true })(join(CONTENT, "conatus.ts"));
   // The cover opens the project (as on the Next.js page), so it is plate 01 here.
@@ -180,7 +180,6 @@ if (PUBLISH_CONATUS) {
     },
     caption: { en: "", fa: "" },
   };
-  // Her choice: the ink root studies stay out for now; this double exposure stands for the Root movement.
   const second = {
     src: "/works/conatus/pond-shadow.jpg",
     alt: {
@@ -189,35 +188,19 @@ if (PUBLISH_CONATUS) {
     },
     caption: { en: "", fa: "" },
   };
-  const images = [{ im: chosen, ch: null }];
-  for (const ch of c.chapters) {
-    const plates = ch.id === "root" ? [second] : ch.images;
-    plates.forEach((im, k) => images.push({ im, ch: k === 0 ? ch : null }));
-  }
-  // Two ink works added at her request; they close the series until she orders them in the admin.
-  const extra = [
-    ["ink-paper", "A dense black ink bloom spreading into grey washes on white paper.", "لکه‌ای پرمایه از مرکب سیاه که در سایه‌های خاکستری روی کاغذ سفید پخش شده است."],
-    ["ink-sepia", "A dark stain and fine ink strokes on a brown surface.", "لکه‌ای تیره و رگه‌های ظریف مرکب بر سطحی قهوه‌ای."],
-  ];
-  for (const [name, en, fa] of extra) {
-    images.push({ im: { src: `/works/conatus/${name}.jpg`, alt: { en, fa }, caption: { en: "", fa: "" } }, ch: null });
-  }
+  const images = [chosen, second];
   const out = [];
-  for (const { im, ch } of images) {
+  for (const im of images) {
     const stored = await photo(im.src.replace(/^\//, ""), "media" + im.src);
-    const text = ch && {
-      en: [ch.kicker?.en ?? ch.title.en, ...(ch.quote ? [`“${ch.quote.text.en}” — ${ch.quote.source.en}`] : []), ...ch.text.en],
-      fa: [ch.kicker?.fa ?? ch.title.fa, ...(ch.quote ? [`«${ch.quote.text.fa}» — ${ch.quote.source.fa}`] : []), ...ch.text.fa],
-    };
-    out.push({ id: id(im.src), ...stored, hint: "auto", alt: pickPair(im.alt), caption: pickPair(im.caption), ...(text ? { text } : {}) });
+    out.push({ id: id(im.src), ...stored, hint: "auto", alt: pickPair(im.alt), caption: pickPair(im.caption) });
     photos++;
   }
   writeJson(join(OUT, "seed/projects/conatus.json"), {
     slug: "conatus", published: true, featured: true, order: 1, layout: "archive", status: c.status ?? "ongoing",
-    title: pickPair(c.title), kicker: pickPair(c.kicker), year: pickPair(c.year), medium: pickPair(c.medium),
-    intro: { en: c.intro.en, fa: c.intro.fa }, cover: "media" + chosen.src, images: out,
-    statement: { en: [...c.statement.en, ...c.context.en], fa: [...c.statement.fa, ...c.context.fa] },
-    seo: { title: { en: "", fa: "" }, description: { en: c.intro.en[0], fa: c.intro.fa[0] } },
+    title: pickPair(c.title), kicker: { en: "", fa: "" }, year: { en: "Ongoing", fa: "در حال انجام" }, medium: { en: "", fa: "" },
+    intro: { en: [], fa: [] }, cover: "media" + chosen.src, images: out,
+    statement: { en: [], fa: [] },
+    seo: { title: { en: "", fa: "" }, description: { en: "Conatus — ongoing.", fa: "کوناتوس — در حال انجام." } },
   });
 }
 
@@ -230,7 +213,7 @@ writeJson(join(OUT, "seed/additions.json"), {
   notes: PUBLISH_CONATUS ? notes.filter((n) => mentionsConatus(n)).map((n) => n.slug) : [],
   photos: {
     documentary: addedPhotos.map((name) => id(`/works/documentary/${name}.jpg`)),
-    ...(PUBLISH_CONATUS ? { conatus: ["cover-poppies", "pond-shadow", "ink-paper", "ink-sepia"].map((n) => id(`/works/conatus/${n}.jpg`)) } : {}),
+    ...(PUBLISH_CONATUS ? { conatus: ["cover-poppies", "pond-shadow"].map((n) => id(`/works/conatus/${n}.jpg`)) } : {}),
   },
 });
 
