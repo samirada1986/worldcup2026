@@ -180,7 +180,7 @@ if (PUBLISH_CONATUS) {
     },
     caption: { en: "", fa: "" },
   };
-  // Second plate: the pond with shadows, in place of the Damavand view (her choice).
+  // Her choice: the ink root studies stay out for now; this double exposure stands for the Root movement.
   const second = {
     src: "/works/conatus/pond-shadow.jpg",
     alt: {
@@ -189,9 +189,10 @@ if (PUBLISH_CONATUS) {
     },
     caption: { en: "", fa: "" },
   };
-  const images = [{ im: chosen, ch: null }, { im: second, ch: null }];
+  const images = [{ im: chosen, ch: null }];
   for (const ch of c.chapters) {
-    ch.images.forEach((im, k) => images.push({ im, ch: k === 0 ? ch : null }));
+    const plates = ch.id === "root" ? [second] : ch.images;
+    plates.forEach((im, k) => images.push({ im, ch: k === 0 ? ch : null }));
   }
   // Two ink works added at her request; they close the series until she orders them in the admin.
   const extra = [
