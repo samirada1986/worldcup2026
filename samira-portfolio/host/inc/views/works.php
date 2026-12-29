@@ -7,20 +7,14 @@ $arrow = $l === 'fa' ? '←' : '→';
 <div class="page-wide">
   <?php $wi = t($s['works_intro'] ?? null, $l); echo page_head($d['works']['title'], $l, $wi !== '' ? '<p class="caption max-w-reading">' . e($wi) . '</p>' : ''); ?>
 
-  <ul class="grid gap-x-8 gap-y-14 <?= count($projects) > 1 ? 'sm:grid-cols-2' : 'max-w-3xl' ?>">
-    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); $medium = t($p['medium'] ?? null, $l); $on = ($p['status'] ?? '') === 'ongoing' && !preg_match('/ongoing|تاکنون|ادامه/iu', $year) ? $d['works']['ongoing'] : ''; ?>
+  <ul class="works">
+    <?php foreach ($projects as $k => $p): $c = cover($p); $year = t($p['year'] ?? null, $l); ?>
       <li>
-        <a href="<?= e(href("/$l/works/" . $p['slug'])) ?>" class="group block">
-          <span class="work-cell">
-            <?= img($c, t($c['alt'] ?? null, $l), '(max-width: 640px) 100vw, 46vw', 'transition-opacity duration-500 group-hover:opacity-85', $k === 0) ?>
-          </span>
-          <span class="mt-4 flex items-baseline gap-4 border-t border-line pt-3">
-            <span class="caption tabular-nums text-stone-light"><?= plate_no($k, $l) ?></span>
-            <span>
-              <span class="<?= $fontTitle ?> block text-lede text-ink"><?= e(t($p['title'], $l)) ?></span>
-              <span class="caption block"><?= e(implode(' · ', array_filter([$on, $year, sprintf($d['home']['photos'], num(count(artworks($p)), $l))]))) ?></span>
-              <?php if ($medium !== ''): ?><span class="caption block text-stone-light"><?= e($medium) ?></span><?php endif; ?>
-            </span>
+        <a href="<?= e(href("/$l/works/" . $p['slug'])) ?>">
+          <span class="fit" style="<?= ratio($c) ?>"><?= img($c, t($c['alt'] ?? null, $l), '(max-width: 900px) 100vw, 60vw', '', $k === 0) ?></span>
+          <span class="works-name">
+            <span class="<?= $fontTitle ?> title-m"><?= e(t($p['title'], $l)) ?></span>
+            <?php if ($year !== ''): ?><span class="caption"><?= e($year) ?></span><?php endif; ?>
           </span>
         </a>
       </li>

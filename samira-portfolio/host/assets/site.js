@@ -99,8 +99,10 @@
     var viewBtns = g.querySelectorAll('[data-g-view]');
     var cur = 0;
     var two = function (n) { var s = n < 10 ? '0' + n : String(n); return rtl ? s.replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : s; };
+    var steps = g.querySelectorAll('[data-g-step]');
+    var nextLink = g.querySelector('[data-g-next]');
     var show = function (i) {
-      cur = (i + lis.length) % lis.length;
+      cur = Math.max(0, Math.min(lis.length - 1, i));
       lis.forEach(function (li, k) {
         li.classList.toggle('is-on', k === cur);
         if (k !== cur) { var v = li.querySelector('video'); if (v) v.pause(); }
@@ -109,7 +111,11 @@
       notes.forEach(function (n) { if (+n.getAttribute('data-from') <= cur) from = n; });
       notes.forEach(function (n) { n.classList.toggle('is-on', n === from); });
       countEl.textContent = two(cur + 1) + g.getAttribute('data-of') + two(lis.length);
-      var nx = lis[(cur + 1) % lis.length].querySelector('img');
+      steps.forEach(function (b) { b.setAttribute('aria-disabled', String(cur + +b.getAttribute('data-g-step') < 0 || cur + +b.getAttribute('data-g-step') > lis.length - 1)); });
+      if (nextLink) nextLink.hidden = cur !== lis.length - 1;
+      var shown = lis[cur].querySelector('img');
+      if (shown) g.style.setProperty('--r', Math.min(1.5, shown.getAttribute('height') / shown.getAttribute('width')).toFixed(3));
+      var nx = lis[cur + 1] && lis[cur + 1].querySelector('img');
       if (nx) nx.loading = 'eager';
     };
     // The address remembers the photograph, so Back, reload and the language switch return to it.
@@ -149,15 +155,12 @@
     g.querySelectorAll('[data-g-step]').forEach(function (b) {
       b.addEventListener('click', function () { setView('single'); show(cur + +b.getAttribute('data-g-step')); remember(); });
     });
-    // In the index, choosing a work shows it large; full screen is one more press.
+    // In the overview a photograph opens full screen directly (data-lb-open); films go back to the stage.
     g.addEventListener('click', function (e) {
-      if (g.getAttribute('data-view') !== 'index') return;
-      var li = e.target.closest('.g-item');
-      if (!li) return;
-      e.preventDefault(); e.stopPropagation();
+      var li = g.getAttribute('data-view') === 'index' && e.target.closest('.g-item');
+      if (!li || !li.querySelector('video')) return;
       show(+li.getAttribute('data-i'));
       setView('single');
-      viewBtns[0].focus({ preventScroll: true });
     }, true);
     doc.addEventListener('keydown', function (e) {
       if (e.altKey || e.ctrlKey || e.metaKey || viewerOpen() || g.getAttribute('data-view') !== 'single') return;
@@ -169,13 +172,13 @@
       show(cur + ((e.key === 'ArrowRight') !== rtl ? 1 : -1));
       remember();
     });
-    var stage = g.querySelector('[data-g-stage]'), x = null, swiped = false;
-    stage.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; swiped = false; }, { passive: true });
+    var stage = g.querySelector('[data-g-stage]'), x = null, y = 0, swiped = false;
+    stage.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; swiped = false; }, { passive: true });
     stage.addEventListener('touchend', function (e) {
       if (x === null || g.getAttribute('data-view') !== 'single') return;
       var dx = e.changedTouches[0].clientX - x;
       x = null;
-      if (Math.abs(dx) > 45) { swiped = true; show(cur + ((dx < 0) !== rtl ? 1 : -1)); remember(); }
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(e.changedTouches[0].clientY - y)) { swiped = true; show(cur + ((dx < 0) !== rtl ? 1 : -1)); remember(); }
     }, { passive: true });
     stage.addEventListener('click', function (e) { if (swiped) { swiped = false; e.stopPropagation(); } }, true);
   });
@@ -198,7 +201,7 @@
   var faDigits = function (s) { return rtl ? String(s).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : String(s); };
   var pad = function (n) { return faDigits(n < 10 ? '0' + n : String(n)); };
 
-  var box, img, vid, cap, count, closeBtn, warm, index = 0, returnFocus = null, touchX = null;
+  var box, img, vid, cap, count, closeBtn, warm, index = 0, opened = 0, returnFocus = null, touchX = null, touchY = 0;
   var chevron = function (d) {
     return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="rtl:rotate-180"><path d="' + d + '" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   };
@@ -208,7 +211,7 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.className = 'fixed inset-0 z-[100] flex flex-col opacity-0 transition-opacity duration-300';
-    box.style.backgroundColor = 'rgb(242 241 237 / 0.98)';
+    box.style.backgroundColor = 'rgb(248 248 247 / 0.98)';
     box.innerHTML =
       '<div class="flex items-center justify-between px-5 py-4 text-stone">' +
         '<span data-count aria-live="polite" class="font-sans text-caption tabular-nums tracking-[0.18em]"></span>' +
@@ -235,12 +238,12 @@
     if (n) { n.setAttribute('aria-label', L.next); n.addEventListener('click', function (e) { e.stopPropagation(); go(1); }); }
     closeBtn.addEventListener('click', function (e) { e.stopPropagation(); close(); });
     box.addEventListener('click', function (e) { if (e.target === box || e.target.hasAttribute('data-stage')) close(); });
-    box.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
     box.addEventListener('touchend', function (e) {
       if (touchX === null) return;
       var dx = e.changedTouches[0].clientX - touchX;
       touchX = null;
-      if (Math.abs(dx) > 50) go((rtl ? dx > 0 : dx < 0) ? 1 : -1);
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(e.changedTouches[0].clientY - touchY)) go((rtl ? dx > 0 : dx < 0) ? 1 : -1);
     });
     warm = new Image();
   }
@@ -269,11 +272,14 @@
     cap.hidden = !it.caption;
     count.textContent = pad(index + 1) + (rtl ? ' از ' : ' / ') + pad(items.length);
     box.setAttribute('aria-label', it.alt);
-    var nx = items[(index + 1) % items.length];
-    if (items.length > 1 && nx.type !== 'video') warm.src = nx.src;
+    var p = box.querySelector('[data-prev]'), n = box.querySelector('[data-next]');
+    if (p) p.setAttribute('aria-disabled', String(index === 0));
+    if (n) n.setAttribute('aria-disabled', String(index === items.length - 1));
+    var nx = items[index + 1];
+    if (nx && nx.type !== 'video') warm.src = nx.src;
   }
 
-  function go(step) { index = (index + step + items.length) % items.length; show(); }
+  function go(step) { var i = index + step; if (i < 0 || i >= items.length) return; index = i; show(); }
 
   function onKey(e) {
     if (e.key === 'Escape') close();
@@ -298,7 +304,7 @@
     if (!box) build();
     try { history.pushState({ viewer: true }, ''); pushed = true; } catch (e) { pushed = false; }
     returnFocus = doc.activeElement;
-    index = i;
+    index = opened = i;
     show();
     box.style.display = 'flex';
     doc.body.style.overflow = 'hidden';
@@ -315,9 +321,16 @@
     var gal = doc.querySelector('[data-gallery]');
     var seen = gal && gal.syncFromViewer && gal.syncFromViewer(index);
     if (seen) returnFocus = seen;
+    // In a chaptered series the page follows the viewer to the photograph last looked at.
+    var there = !gal && index !== opened && doc.querySelector('[data-lb-open="' + index + '"]');
+    if (there) {
+      returnFocus = there;
+      try { history.replaceState(history.state, '', '#plate-' + (index + 1)); } catch (e) {}
+    }
     setTimeout(function () {
       box.style.display = 'none';
       doc.body.style.overflow = '';
+      if (there) there.scrollIntoView({ block: 'center' });
       if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
     }, 260);
   }

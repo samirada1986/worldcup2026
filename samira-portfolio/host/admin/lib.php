@@ -65,7 +65,7 @@ function lines_text(mixed $p, string $lang, string $sep = "\n"): string
     return is_array($p) && is_array($p[$lang] ?? null) ? implode($sep, $p[$lang]) : '';
 }
 
-/** WCAG contrast ratio of a #rrggbb colour against the site's background (#F2F1ED). */
+/** WCAG contrast ratio of a #rrggbb colour against the site's background (#F8F8F7). */
 function contrast_on_paper(string $hex): float
 {
     $lum = static function (string $h): float {
@@ -75,7 +75,7 @@ function contrast_on_paper(string $hex): float
         }, str_split(ltrim($h, '#'), 2));
         return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
     };
-    return ($lum('#f2f1ed') + 0.05) / ($lum($hex) + 0.05);
+    return ($lum('#f8f8f7') + 0.05) / ($lum($hex) + 0.05);
 }
 
 function client_ip(): string

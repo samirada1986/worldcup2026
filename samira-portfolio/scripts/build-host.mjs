@@ -59,16 +59,17 @@ execFileSync(join(ROOT, "node_modules/.bin/tailwindcss"),
 const fonts = [
   ["newsreader", "newsreader-latin-opsz-normal.woff2", "newsreader-latin.woff2"],
   ["dm-sans", "dm-sans-latin-wght-normal.woff2", "dm-sans-latin.woff2"],
+  ["instrument-serif", "instrument-serif-latin-400-normal.woff2", "instrument-serif-latin.woff2", "@fontsource"],
   ["vazirmatn", "vazirmatn-arabic-wght-normal.woff2", "vazirmatn-arabic.woff2"],
   ["vazirmatn", "vazirmatn-latin-wght-normal.woff2", "vazirmatn-latin.woff2"],
 ];
 mkdirSync(join(OUT, "assets/fonts"), { recursive: true });
-for (const [pkg, from, to] of fonts) {
-  copyFileSync(join(ROOT, "node_modules/@fontsource-variable", pkg, "files", from), join(OUT, "assets/fonts", to));
+for (const [pkg, from, to, scope = "@fontsource-variable"] of fonts) {
+  copyFileSync(join(ROOT, "node_modules", scope, pkg, "files", from), join(OUT, "assets/fonts", to));
 }
 writeFileSync(join(OUT, "assets/fonts/LICENSES.txt"),
-  "Newsreader, Inter and Vazirmatn are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).\n" +
-  "Files from the @fontsource-variable packages.\n");
+  "Instrument Serif, Newsreader, DM Sans and Vazirmatn are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).\n" +
+  "Files from the Fontsource packages.\n");
 copyFileSync(join(ROOT, "src/app/favicon.ico"), join(OUT, "favicon.ico"));
 
 // 4. Photographs: copy as they are (never re-cropped or enlarged) and add a 640px copy for phones.
@@ -170,9 +171,35 @@ for (const f of projectFiles) {
 if (PUBLISH_CONATUS) {
   const { conatus: c } = createJiti(import.meta.url, { interopDefault: true })(join(CONTENT, "conatus.ts"));
   // The cover opens the project (as on the Next.js page), so it is plate 01 here.
-  const images = [{ im: c.cover, ch: null }];
+  // The artist's chosen cover for the PHP site.
+  const chosen = {
+    src: "/works/conatus/cover-poppies.jpg",
+    alt: {
+      en: "Red poppies and a citrus tree seen through a hazy layer crossed by dark, root-like lines.",
+      fa: "شقایق‌های سرخ و درخت مرکبات از پشتِ لایه‌ای مه‌آلود با خط‌هایی تیره و ریشه‌مانند.",
+    },
+    caption: { en: "", fa: "" },
+  };
+  // Second plate: the pond with shadows, in place of the Damavand view (her choice).
+  const second = {
+    src: "/works/conatus/pond-shadow.jpg",
+    alt: {
+      en: "A pond, field and yellow flowers overlaid with the dark shadows of long leaves.",
+      fa: "برکه، دشت و گل‌های زرد زیر سایه‌های تیره‌ی برگ‌های کشیده.",
+    },
+    caption: { en: "", fa: "" },
+  };
+  const images = [{ im: chosen, ch: null }, { im: second, ch: null }];
   for (const ch of c.chapters) {
     ch.images.forEach((im, k) => images.push({ im, ch: k === 0 ? ch : null }));
+  }
+  // Two ink works added at her request; they close the series until she orders them in the admin.
+  const extra = [
+    ["ink-paper", "A dense black ink bloom spreading into grey washes on white paper.", "لکه‌ای پرمایه از مرکب سیاه که در سایه‌های خاکستری روی کاغذ سفید پخش شده است."],
+    ["ink-sepia", "A dark stain and fine ink strokes on a brown surface.", "لکه‌ای تیره و رگه‌های ظریف مرکب بر سطحی قهوه‌ای."],
+  ];
+  for (const [name, en, fa] of extra) {
+    images.push({ im: { src: `/works/conatus/${name}.jpg`, alt: { en, fa }, caption: { en: "", fa: "" } }, ch: null });
   }
   const out = [];
   for (const { im, ch } of images) {
@@ -185,9 +212,9 @@ if (PUBLISH_CONATUS) {
     photos++;
   }
   writeJson(join(OUT, "seed/projects/conatus.json"), {
-    slug: "conatus", published: true, featured: false, order: 2, layout: "archive", status: c.status ?? "ongoing",
+    slug: "conatus", published: true, featured: true, order: 1, layout: "archive", status: c.status ?? "ongoing",
     title: pickPair(c.title), kicker: pickPair(c.kicker), year: pickPair(c.year), medium: pickPair(c.medium),
-    intro: { en: c.intro.en, fa: c.intro.fa }, cover: "media" + c.cover.src, images: out,
+    intro: { en: c.intro.en, fa: c.intro.fa }, cover: "media" + chosen.src, images: out,
     statement: { en: [...c.statement.en, ...c.context.en], fa: [...c.statement.fa, ...c.context.fa] },
     seo: { title: { en: "", fa: "" }, description: { en: c.intro.en[0], fa: c.intro.fa[0] } },
   });
@@ -200,7 +227,10 @@ const addedPhotos = ["camel-wall", "herd-road", "beach-picnic", "beach-jump", "r
 writeJson(join(OUT, "seed/additions.json"), {
   projects: PUBLISH_CONATUS ? ["conatus"] : [],
   notes: PUBLISH_CONATUS ? notes.filter((n) => mentionsConatus(n)).map((n) => n.slug) : [],
-  photos: { documentary: addedPhotos.map((name) => id(`/works/documentary/${name}.jpg`)) },
+  photos: {
+    documentary: addedPhotos.map((name) => id(`/works/documentary/${name}.jpg`)),
+    ...(PUBLISH_CONATUS ? { conatus: ["cover-poppies", "pond-shadow", "ink-paper", "ink-sepia"].map((n) => id(`/works/conatus/${n}.jpg`)) } : {}),
+  },
 });
 
 // Social preview card.

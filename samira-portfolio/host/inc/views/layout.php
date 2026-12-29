@@ -15,7 +15,15 @@ $canon = $meta['canonical'] ?? null;
 $canonRest = $canon !== null ? preg_replace('#^/(en|fa)#', '', $canon) : null;
 $og = $meta['image'] ?? 'media/og/default.jpg';
 $items = nav_items($l, $d);
-$isActive = static fn(string $h) => $path === $h || str_starts_with($path, $h . '/');
+$isActive = static function (string $h, array $also = []) use ($path): bool {
+    foreach ([$h, ...$also] as $x) {
+        if ($path === $x || str_starts_with($path, $x . '/')) {
+            return true;
+        }
+    }
+    return false;
+};
+$info = preg_match("#^/$l/(about|cv|contact)$#", $path);
 $fontTitle = $l === 'fa' ? 'font-fa' : 'font-serif';
 $ig = instagram_handle();
 $year = date('Y');
@@ -25,7 +33,7 @@ $isHome = $path === "/$l";
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f1ed">
+<meta name="theme-color" content="#f8f8f7">
 <title><?= e($title) ?></title>
 <?php if ($desc !== ''): ?><meta name="description" content="<?= e(mb_strimwidth($desc, 0, 300, '…')) ?>">
 <?php endif; ?>
@@ -50,7 +58,7 @@ $isHome = $path === "/$l";
 <?php if ($l === 'fa'): ?>
 <link rel="preload" href="<?= e(asset('assets/fonts/vazirmatn-arabic.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php else: ?>
-<link rel="preload" href="<?= e(asset('assets/fonts/newsreader-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(asset('assets/fonts/instrument-serif-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= e(asset('assets/fonts/dm-sans-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('assets/site.css')) ?>?v=<?= e(ASSET_VERSION) ?>">
@@ -67,32 +75,23 @@ $isHome = $path === "/$l";
 <body class="<?= $l === 'fa' ? 'font-fa' : 'font-sans' ?>">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-paper focus:px-4 focus:py-2 focus:text-ui"><?= e($d['skip']) ?></a>
 
-<header data-header data-scrolled="false" class="group/h relative z-40 bg-paper">
-  <div class="mx-auto flex max-w-[96rem] items-center justify-between border-b border-transparent px-6 py-5 transition-[padding,border-color] duration-500 group-data-[scrolled=true]/h:border-line/70 group-data-[scrolled=true]/h:py-3.5 sm:px-10">
-    <a href="<?= e(href("/$l")) ?>" class="group -my-3 flex flex-col py-3 leading-none">
-      <span class="<?= $fontTitle ?> text-body tracking-tight text-ink"><?= e($name) ?></span>
-      <span class="eyebrow mt-1.5"><?= e($role) ?></span>
-    </a>
-
-    <nav class="hidden items-center gap-7 md:flex" aria-label="<?= e($d['menu']) ?>">
-      <?php foreach ($items as [$label, $h]): $on = $isActive($h); ?>
-        <a href="<?= e(href($h)) ?>" class="-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide transition-colors duration-300 hover:text-ink <?= $on ? 'text-ink' : 'text-stone' ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+<header data-header data-scrolled="false" class="site-head">
+  <div class="page-wide site-head-row">
+    <a href="<?= e(href("/$l")) ?>" class="wordmark <?= $fontTitle ?>"><?= e($name) ?></a>
+    <nav class="site-nav" aria-label="<?= e($d['menu']) ?>">
+      <?php foreach ($items as [$label, $h, $also]): $on = $isActive($h, $also); ?>
+        <a href="<?= e(href($h)) ?>"<?= $on ? ' aria-current="' . ($path === $h ? 'page' : 'true') . '"' : '' ?>><?= e($label) ?></a>
       <?php endforeach; ?>
-      <span class="h-3 w-px bg-line" aria-hidden="true"></span>
-      <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="-mx-2 -my-3 px-2 py-3 font-sans text-meta tracking-wide text-stone transition-colors hover:text-ink"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
     </nav>
-
-    <div class="flex items-center gap-4 md:hidden">
-      <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="inline-flex min-h-11 min-w-11 items-center justify-center font-sans text-meta text-stone transition-colors hover:text-ink"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
-    </div>
+    <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="site-lang"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
   </div>
-
-  <!-- Phones: the same few destinations, always visible (no hidden menu). -->
-  <nav class="no-scrollbar mx-auto flex max-w-[96rem] gap-4 overflow-x-auto sm:gap-6 border-b border-line px-6 md:hidden" aria-label="<?= e($d['menu']) ?>">
-    <?php foreach ($items as [$label, $h]): $on = $isActive($h); ?>
-      <a href="<?= e(href($h)) ?>" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border-b font-sans text-meta tracking-wide transition-colors <?= $on ? 'border-ink text-ink' : 'border-transparent text-stone hover:text-ink' ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
-    <?php endforeach; ?>
-  </nav>
+  <?php if ($info): ?>
+    <nav class="page-wide sub-nav" aria-label="<?= e($d['nav']['info']) ?>">
+      <?php foreach (['about' => $d['nav']['biography'], 'cv' => $d['nav']['cv'], 'contact' => $d['nav']['contact']] as $k => $label): ?>
+        <a href="<?= e(href("/$l/$k")) ?>"<?= $path === "/$l/$k" ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+  <?php endif; ?>
 </header>
 
 <main id="main" class="page-in"><?= $body ?></main>

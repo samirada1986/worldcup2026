@@ -1,13 +1,13 @@
 {
   "slug": "documentary",
   "published": true,
-  "featured": true,
-  "order": 1,
+  "featured": false,
+  "order": 2,
   "layout": "editorial",
   "status": "complete",
   "title": {
-    "en": "Documentary",
-    "fa": "مستند"
+    "en": "Selected Documentary Works",
+    "fa": "گزیده‌ی آثار مستند"
   },
   "kicker": {
     "en": "Street & documentary photography",
@@ -210,8 +210,8 @@
   ],
   "seo": {
     "title": {
-      "en": "Documentary — Samira Dadashi",
-      "fa": "مستند — سمیرا داداشی"
+      "en": "Selected Documentary Works — Samira Dadashi",
+      "fa": "گزیده‌ی آثار مستند — سمیرا داداشی"
     },
     "description": {
       "en": "Documentary and street photography by Samira Dadashi, concerned with people and their surroundings.",

@@ -401,13 +401,11 @@ function view(string $name, array $vars = []): string
 
 function nav_items(string $l, array $d): array
 {
-    $items = [[$d['nav']['works'], "/$l/works"]];
-    $items[] = [$d['nav']['about'], "/$l/about"];
-    $items[] = [$d['nav']['cv'], "/$l/cv"];
+    $items = [[$d['nav']['works'], "/$l/works", []]];
     if (texts($l)) {
-        $items[] = [$d['nav']['journal'], "/$l/journal"];
+        $items[] = [$d['nav']['journal'], "/$l/journal", []];
     }
-    $items[] = [$d['nav']['contact'], "/$l/contact"];
+    $items[] = [$d['nav']['info'], "/$l/about", ["/$l/cv", "/$l/contact"]];
     return $items;
 }
 
@@ -456,7 +454,7 @@ function lightbox_json(array $images, string $l): string
 /** Attributes for a text block that fades in once, as it enters the viewport (see assets/site.js). */
 function rv(float $delay = 0): string
 {
-    return 'data-reveal="fade" data-state="visible"' . ($delay ? ' style="--d:' . $delay . 's"' : '');
+    return ''; // Photographs and text are simply there.
 }
 
 define('ASSET_VERSION', (string)(@filemtime(ROOT . '/assets/site.css') ?: '1'));

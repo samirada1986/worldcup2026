@@ -19,6 +19,7 @@ foreach ($all as $i => $x) {
     }
 }
 $url = site_url();
+$chaptered = ($p['layout'] ?? '') === 'archive' && array_filter($images, static fn($im) => !empty($im['text']));
 $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => t($p['title'], $l), 'description' => $intro[0] ?? '',
        'author' => ['@type' => 'Person', 'name' => t($s['name'] ?? null, $l)], 'image' => array_map(static fn($im) => [
            '@type' => 'ImageObject', 'contentUrl' => $url . '/' . $im['src'], 'description' => t($im['alt'] ?? null, $l),
@@ -36,9 +37,9 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
     </p>
   </header>
 
-  <?= gallery($images, $l) ?>
+  <?= $chaptered ? chapters($images, $intro, $l) : gallery($images, $l, $next ? [t($next['title'], $l), href("/$l/works/" . $next['slug'])] : null) ?>
 
-  <?php if ($intro): ?>
+  <?php if ($intro && !$chaptered): ?>
   <section <?= rv() ?> class="mt-20 grid gap-6 border-t border-line pt-10 lg:grid-cols-12 lg:gap-12">
     <h2 class="eyebrow lg:col-span-4"><?= e($d['project']['about']) ?></h2>
     <div class="prose-quiet max-w-reading lg:col-span-7 lg:col-start-6"><?php foreach ($intro as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
