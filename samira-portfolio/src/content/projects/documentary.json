@@ -1,0 +1,222 @@
+{
+  "slug": "documentary",
+  "published": true,
+  "featured": false,
+  "order": 2,
+  "layout": "editorial",
+  "status": "complete",
+  "title": {
+    "en": "Selected Documentary Works",
+    "fa": "گزیده‌ی آثار مستند"
+  },
+  "kicker": {
+    "en": "Street & documentary photography",
+    "fa": "عکاسیِ مستند و خیابانی"
+  },
+  "year": {
+    "en": "",
+    "fa": ""
+  },
+  "medium": {
+    "en": "Photography",
+    "fa": "عکاسی"
+  },
+  "cover": "/works/documentary/archway.jpg",
+  "intro": {
+    "en": [
+      "Documentary and street photography, concerned above all with the relationship between people and their surroundings, with everyday moments and lived experience."
+    ],
+    "fa": [
+      "عکاسیِ مستند و خیابانی؛ آثاری که در آن‌ها بیش از هر چیز به رابطه‌ی انسان با محیط، لحظه‌های روزمره و تجربه‌های زیسته توجه شده است."
+    ]
+  },
+  "images": [
+    {
+      "src": "/works/documentary/archway.jpg",
+      "hint": "large",
+      "alt": {
+        "en": "A man walks toward a tiled archway tunnel; a small figure stands deep inside it.",
+        "fa": "مردی به‌سمتِ تونلی طاقی و کاشی‌کاری‌شده قدم می‌زند؛ پیکری کوچک در عمقِ آن ایستاده است."
+      }
+    },
+    {
+      "src": "/works/documentary/mural-trees.jpg",
+      "hint": "pair",
+      "alt": {
+        "en": "A painted wall of trees and a path; a lone figure walks the real pavement below.",
+        "fa": "دیواری نقاشی‌شده از درختان و یک مسیر؛ پیکری تنها بر پیاده‌روِ واقعیِ زیرِ آن راه می‌رود."
+      }
+    },
+    {
+      "src": "/works/documentary/swan-mural.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A man passes a mural of swans, dappled light falling across the wall.",
+        "fa": "مردی از کنارِ دیوارنگاره‌ای از قوها می‌گذرد و نورِ لکه‌لکه بر دیوار می‌افتد."
+      }
+    },
+    {
+      "src": "/works/documentary/mathwall.jpg",
+      "hint": "left",
+      "alt": {
+        "en": "A figure in a hood walks past a wall chalked with mathematical equations and a cube.",
+        "fa": "پیکری با کلاه از کنارِ دیواری می‌گذرد که معادله‌های ریاضی و یک مکعب رویش کشیده شده است."
+      }
+    },
+    {
+      "src": "/works/documentary/lake-pointing.jpg",
+      "hint": "pair",
+      "alt": {
+        "en": "Three women at the water's edge; two point up toward the sky.",
+        "fa": "سه زن در لبه‌ی آب؛ دو نفر رو به آسمان اشاره می‌کنند."
+      }
+    },
+    {
+      "src": "/works/documentary/two-women.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "Two women in headscarves stand at a railing, looking out over a lake toward a distant bridge.",
+        "fa": "دو زنِ روسری‌به‌سر کنارِ نرده ایستاده‌اند و به دریاچه و پلی دوردست می‌نگرند."
+      }
+    },
+    {
+      "src": "/works/documentary/tetrapods.jpg",
+      "hint": "pair",
+      "alt": {
+        "en": "A lone figure sits atop a heap of concrete tetrapods against a clear sky.",
+        "fa": "پیکری تنها بر تلی از تتراپادهای بتنی، زیرِ آسمانی صاف نشسته است."
+      }
+    },
+    {
+      "src": "/works/documentary/canyon-tent.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A small blue tent pitched in a red-rock canyon with pale mountains beyond.",
+        "fa": "چادری مسافرتی و آبی در دره‌ای از صخره‌های سرخ، با کوه‌های کم‌رنگ در دوردست."
+      }
+    },
+    {
+      "src": "/works/documentary/camel-wall.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A girl in a pink dress runs beside a block wall; a camel's head shows above it.",
+        "fa": "دختربچه‌ای با لباس صورتی کنار دیواری بلوکی می‌دود و سر یک شتر از بالای دیوار پیداست."
+      }
+    },
+    {
+      "src": "/works/documentary/herd-road.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A man walks behind a herd of goats on a road below a rocky ridge.",
+        "fa": "مردی پشت سر گله‌ی بز در جاده‌ای زیر کوه‌های صخره‌ای راه می‌رود."
+      }
+    },
+    {
+      "src": "/works/documentary/beach-picnic.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "Two people sit on a sandy beach with their belongings while two others walk by the sea.",
+        "fa": "دو نفر با وسایلشان روی شن ساحل نشسته‌اند و دو نفر دیگر کنار دریا قدم می‌زنند."
+      }
+    },
+    {
+      "src": "/works/documentary/beach-jump.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "Three people jump at the water's edge at sunset while others walk nearby.",
+        "fa": "سه نفر هنگام غروب لب آب می‌پرند و چند نفر در کنارشان راه می‌روند."
+      }
+    },
+    {
+      "src": "/works/documentary/road-goats.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A herder and two young goats follow a herd along a road under a cloudy sky.",
+        "fa": "چوپانی با دو بزغاله در جاده‌ای زیر آسمان ابری پشت سر گله می‌رود."
+      }
+    },
+    {
+      "src": "/works/documentary/market-mural.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A woman wearing a red face mask sits at a market stall in front of a painting of a masked woman.",
+        "fa": "زنی با برقع سرخ در بازارچه، جلوی نقاشی دیواری زنی برقع‌پوش نشسته است."
+      }
+    },
+    {
+      "src": "/works/documentary/mountain-tent.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A woman sits beside a maroon tent on a green mountainside in fog.",
+        "fa": "زنی کنار چادر زرشکی در دامنه‌ی سبز و مه‌آلود کوه نشسته است."
+      }
+    },
+    {
+      "src": "/works/documentary/ferris-wheel.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A small metal Ferris wheel stands empty in front of a concrete wall, with buildings behind.",
+        "fa": "چرخ‌وفلک فلزی کوچک و خالی جلوی دیواری بتنی ایستاده و پشت آن ساختمان‌هاست."
+      }
+    },
+    {
+      "src": "/works/documentary/shore-sitting.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A person in black sits on a pebble shore facing the water and a line of gulls.",
+        "fa": "فردی سیاه‌پوش روی ساحل سنگریزه‌ای رو به آب و ردیف مرغان دریایی نشسته است."
+      }
+    },
+    {
+      "src": "/works/documentary/park-rocks.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A red cushion rests on a large rock above blankets spread on the grass in a park.",
+        "fa": "بالشی سرخ روی تخته‌سنگی در پارک، بالای پتوهای پهن‌شده روی چمن است."
+      }
+    },
+    {
+      "src": "/works/documentary/lakeside-bench.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A person wrapped in a floral blanket sits on a bench facing a lake.",
+        "fa": "فردی پیچیده در پتوی گل‌دار روی نیمکتی رو به دریاچه نشسته است."
+      }
+    },
+    {
+      "src": "/works/documentary/field-motion.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A green plain blurred by motion, with a lone tree, a flock and distant mountains.",
+        "fa": "دشتی سبز و محو از حرکت، با تک‌درختی، گله‌ای و کوه‌هایی در دوردست."
+      }
+    },
+    {
+      "src": "/works/documentary/hill-door.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A rusty door stands alone in a fence of wooden posts on a hilltop.",
+        "fa": "دری زنگ‌زده در میان حصاری از تیرک‌های چوبی بالای تپه ایستاده است."
+      }
+    },
+    {
+      "src": "/works/documentary/leaning-chair.jpg",
+      "hint": "auto",
+      "alt": {
+        "en": "A broken chair leans in a pale blue alcove.",
+        "fa": "صندلی شکسته‌ای در تاقچه‌ای آبی کم‌رنگ یک‌وری تکیه داده است."
+      }
+    }
+  ],
+  "seo": {
+    "title": {
+      "en": "Selected Documentary Works — Samira Dadashi",
+      "fa": "گزیده‌ی آثار مستند — سمیرا داداشی"
+    },
+    "description": {
+      "en": "Documentary and street photography by Samira Dadashi, concerned with people and their surroundings.",
+      "fa": "عکاسیِ مستند و خیابانیِ سمیرا داداشی؛ رابطه‌ی انسان و پیرامونش."
+    },
+    "image": "/works/documentary/archway.jpg"
+  }
+}
