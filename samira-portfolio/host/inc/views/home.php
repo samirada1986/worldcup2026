@@ -10,7 +10,8 @@ $arrow = $l === 'fa' ? '←' : '→';
 $ig = instagram_handle();
 ?>
 <h1 class="sr-only"><?= e(t($s['name'] ?? null, $l)) ?> — <?= e(t($s['role'] ?? null, $l)) ?></h1>
-<div class="page-wide">
+<div class="page-wide home">
+  <?php if ($lead): ?><p class="ghost <?= $font ?>" aria-hidden="true"><?= e(t($lead['title'], $l)) ?></p><?php endif; ?>
   <?php if ($lead): $c = cover($lead); ?>
     <a href="<?= e(href("/$l/works/" . $lead['slug'])) ?>" class="home-lead">
       <span class="home-lead-image" style="<?= ratio($c) ?>"><?= img($c, t($c['alt'] ?? null, $l), '(max-width: 900px) 100vw, 70vw', '', true) ?></span>

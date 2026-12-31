@@ -211,7 +211,7 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.className = 'fixed inset-0 z-[100] flex flex-col opacity-0 transition-opacity duration-300';
-    box.style.backgroundColor = 'rgb(248 248 247 / 0.98)';
+    box.style.backgroundColor = 'rgb(250 250 250 / 0.98)';
     box.innerHTML =
       '<div class="flex items-center justify-between px-5 py-4 text-stone">' +
         '<span data-count aria-live="polite" class="font-sans text-caption tabular-nums tracking-[0.18em]"></span>' +

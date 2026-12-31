@@ -59,7 +59,8 @@ execFileSync(join(ROOT, "node_modules/.bin/tailwindcss"),
 const fonts = [
   ["newsreader", "newsreader-latin-opsz-normal.woff2", "newsreader-latin.woff2"],
   ["dm-sans", "dm-sans-latin-wght-normal.woff2", "dm-sans-latin.woff2"],
-  ["instrument-serif", "instrument-serif-latin-400-normal.woff2", "instrument-serif-latin.woff2", "@fontsource"],
+  ["sacramento", "sacramento-latin-400-normal.woff2", "signature-latin.woff2", "@fontsource"],
+  ["gulzar", "gulzar-arabic-400-normal.woff2", "signature-arabic.woff2", "@fontsource"],
   ["vazirmatn", "vazirmatn-arabic-wght-normal.woff2", "vazirmatn-arabic.woff2"],
   ["vazirmatn", "vazirmatn-latin-wght-normal.woff2", "vazirmatn-latin.woff2"],
 ];
@@ -68,7 +69,7 @@ for (const [pkg, from, to, scope = "@fontsource-variable"] of fonts) {
   copyFileSync(join(ROOT, "node_modules", scope, pkg, "files", from), join(OUT, "assets/fonts", to));
 }
 writeFileSync(join(OUT, "assets/fonts/LICENSES.txt"),
-  "Instrument Serif, Newsreader, DM Sans and Vazirmatn are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).\n" +
+  "Sacramento, Gulzar, Newsreader, DM Sans and Vazirmatn are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).\n" +
   "Files from the Fontsource packages.\n");
 copyFileSync(join(ROOT, "src/app/favicon.ico"), join(OUT, "favicon.ico"));
 

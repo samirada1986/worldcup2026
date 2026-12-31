@@ -1,8 +1,8 @@
 /* Self-hosted variable fonts (SIL Open Font License, see assets/fonts/LICENSES.txt). */
 @font-face { font-family: 'Newsreader'; font-style: normal; font-display: swap; font-weight: 200 800;
   src: url(fonts/newsreader-latin.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Instrument Serif'; font-style: normal; font-display: swap; font-weight: 400;
-  src: url(fonts/instrument-serif-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Signature'; font-style: normal; font-display: block; src: url(fonts/signature-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Signature FA'; font-style: normal; font-display: block; src: url(fonts/signature-arabic.woff2) format('woff2'); }
 @font-face { font-family: 'DM Sans'; font-style: normal; font-display: swap; font-weight: 100 1000;
   src: url(fonts/dm-sans-latin.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: 'Vazirmatn'; font-style: normal; font-display: swap; font-weight: 100 900;
@@ -296,8 +296,6 @@ img { image-rendering: auto; }
 }
 
 /* ───────────── Editorial layer ───────────── */
-[dir="ltr"] [class~="font-serif"] { font-family: 'Instrument Serif', var(--font-serif), Georgia, serif; font-weight: 400; }
-[dir="ltr"] .prose-quiet [class~="font-serif"] { font-family: var(--font-serif), Georgia, serif; }
 .title-xl, .title-l, .title-m { display: block; color: rgb(var(--ink)); line-height: 1; }
 .title-xl { font-size: clamp(3.25rem, 8vw, 7rem); }
 .title-l { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
@@ -375,3 +373,130 @@ img { image-rendering: auto; }
   #part-0 .part-works { grid-column: 1 / -1; }
   #part-0 .part-head { grid-column: 4 / span 6; }
 }
+
+/* ───────────── Atelier layer: glass, soft relief, kinetic type ─────────────
+   Light only. Photographs are never cropped or filtered; effects live around them. */
+@view-transition { navigation: auto; }
+:root {
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --depth: 0 30px 60px -30px rgb(23 23 23 / 0.28), 0 2px 8px rgb(23 23 23 / 0.05);
+  --relief: 5px 5px 12px rgb(23 23 23 / 0.13), -5px -5px 12px rgb(255 255 255 / 0.95);
+  --relief-in: inset 3px 3px 7px rgb(23 23 23 / 0.15), inset -3px -3px 7px rgb(255 255 255 / 0.95);
+  --radius: 1.5rem;
+}
+html { background: rgb(var(--paper)); }
+body { background: transparent; isolation: isolate; }
+.ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ambient img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); filter: blur(70px) saturate(1.5); opacity: 0.34; }
+
+/* Floating glass header */
+.site-head { position: sticky; top: 0; z-index: 30; background: none; padding: 0.75rem var(--gutter) 0; }
+.site-head-row { border: 1px solid var(--glass-edge); border-radius: 999px; padding: 0.5rem 1.5rem; background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: var(--depth); }
+.site-nav { gap: 0.5rem; }
+.site-nav a, .site-lang, .sub-nav a { justify-content: center; padding-inline: 1.1rem; border: 0; border-radius: 999px; transition: box-shadow 0.25s, color 0.25s; }
+.site-nav a:hover, .site-lang:hover, .sub-nav a:hover { box-shadow: var(--relief); }
+.site-nav a[aria-current], .sub-nav a[aria-current] { box-shadow: var(--relief-in); background: rgb(255 255 255 / 0.55); }
+.site-lang { box-shadow: var(--relief); }
+.sub-nav { gap: 0.75rem; padding-top: 1rem; }
+
+/* Glass surfaces */
+.home-lead-image, .home-more a, .works a, .plate button, .g-stage, .part-head,
+article details, .page-wide section.max-w-reading, .page-wide div.max-w-reading.border-t {
+  border: 1px solid var(--glass-edge); border-radius: var(--radius); background: var(--glass); box-shadow: var(--depth);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+.home-lead-image { box-sizing: content-box; padding: clamp(0.5rem, 1.2vw, 1rem); max-width: calc((100svh - 14rem) * var(--ar)); width: auto; }
+.home-lead-image img { border-radius: 0.6rem; }
+.home-more a, .works a { display: block; padding: clamp(0.75rem, 1.6vw, 1.5rem); transition: transform 0.5s cubic-bezier(.2,.7,.2,1), box-shadow 0.5s; }
+.home-more a:hover, .works a:hover { transform: translateY(-8px); box-shadow: 0 45px 70px -35px rgb(23 23 23 / 0.4); }
+.home-more img, .works img { border-radius: 0.6rem; margin-inline: auto; }
+.home-more .fit, .works .fit { max-width: none; }
+.home-more .fit img, .works .fit img { max-width: min(100%, calc(75svh * var(--ar))); }
+.plate button { padding: clamp(0.4rem, 1vw, 0.9rem); }
+.plate img { border-radius: 0.6rem; }
+.plate { max-width: min(var(--w), calc(84svh * var(--ar))); }
+.g-stage { padding: clamp(0.5rem, 1.5vw, 1.25rem); }
+.part-head { padding: 1.5rem; }
+article details, .page-wide section.max-w-reading, .page-wide div.max-w-reading.border-t { padding: 1.25rem 1.5rem; }
+
+/* Soft-relief controls */
+.g-bar { border: 0; }
+.g-bar button, .home-who a, .page-wide a.action, .page-wide button.action, .parts a, .g-next {
+  border: 1px solid var(--glass-edge); border-radius: 999px; background: rgb(255 255 255 / 0.6); box-shadow: var(--relief);
+  padding-inline: 1.1rem; transition: box-shadow 0.2s; text-decoration: none; }
+.g-bar button:active, .home-who a:active, .parts a:active, .page-wide .action:active,
+.g-bar button[aria-pressed="true"] { box-shadow: var(--relief-in); }
+.g-bar button[aria-disabled="true"] { box-shadow: none; }
+.g-views { gap: 0.6rem; }
+.home-who { gap: 0.9rem; }
+.parts { gap: 0.75rem; }
+
+/* Avant-garde type */
+.home { position: relative; }
+.ghost { position: relative; overflow: hidden; margin: 0 0 -0.28em; font-size: clamp(4.5rem, 19vw, 18rem); line-height: 0.9; white-space: nowrap; text-align: end; text-transform: uppercase;
+  color: transparent; -webkit-text-stroke: 1px rgb(23 23 23 / 0.28); pointer-events: none; user-select: none; }
+[dir="rtl"] .ghost { line-height: 1.35; margin-bottom: -0.45em; }
+.home-lead { position: relative; }
+.home-lead-title .title-xl { letter-spacing: -0.02em; }
+[dir="rtl"] .title-xl { letter-spacing: 0; }
+.works { counter-reset: w; }
+.works li { counter-increment: w; }
+.works li::before { content: counter(w, decimal-leading-zero); display: block; font-family: 'Instrument Serif', serif; font-size: clamp(3rem, 7vw, 6rem); line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgb(23 23 23 / 0.45); margin-bottom: -0.2em; }
+[dir="rtl"] .works li::before { content: counter(w, persian); font-family: 'Vazirmatn', sans-serif; margin-bottom: 0; }
+
+@media (min-width: 900px) {
+  .home-lead-title { align-self: end; padding-bottom: 0.5rem; }
+  .home-more li { grid-column: 5 / span 7; }
+}
+@media (max-width: 640px) {
+  .site-head { padding: 0.5rem 0.75rem 0; }
+  .site-head { position: static; }
+  .site-head-row { border-radius: var(--radius); padding: 0.5rem 1rem; }
+  .site-nav a { padding-inline: 0.9rem; }
+  .part-head { padding: 1.25rem; }
+}
+
+/* Movement that follows the reader, only where supported and welcome */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-more li, .works li, .part, .row-wide, .row-2, .row-3 { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    .ghost { animation: drift linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } .home-more a, .works a { transition: none; } }
+@keyframes rise { from { transform: translateY(3.5rem); } to { transform: none; } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-6vw); } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: rgb(255 255 255 / 0.96); } .ambient { display: none; } }
+@media print { .ambient, .ghost { display: none; } .site-head { position: static; } }
+/* The first screen holds the whole work, its title and the controls. */
+.site-head-row ~ .sub-nav { padding-bottom: 0; }
+.ghost { font-size: clamp(4rem, 11vw, 11rem); }
+.button-line { border: 1px solid var(--glass-edge); border-radius: 999px; background: rgb(255 255 255 / 0.6); box-shadow: var(--relief); }
+.button-line:hover { background: rgb(var(--ink)); color: rgb(var(--paper)); }
+.g-bar button[aria-pressed="true"], .g-bar button[aria-current="true"] { box-shadow: var(--relief-in); }
+@media (min-width: 761px) and (min-height: 500px) {
+  :is(.js .gallery, .gallery.is-live)[data-view="single"] .g-list { height: clamp(18rem, calc(100svh - 19.5rem), 70rem); }
+}
+@media (min-width: 900px) {
+  .home-lead-image { max-width: max(30rem, calc((100svh - 19rem) * var(--ar))); }
+  .home-lead { grid-template-columns: auto minmax(max-content, 1fr); justify-content: start; }
+  .home-lead-image { grid-column: 1; width: min(100%, calc((100svh - 19rem) * var(--ar))); box-sizing: border-box; max-width: 72vw; }
+  .home-lead-title { grid-column: 2; }
+}
+
+/* ───────────── One plain sans, neutral colour, a handwritten name ───────────── */
+:root { --font-serif: 'DM Sans'; --font-sans: 'DM Sans';
+  --paper: 250 250 250; --ink: 20 20 20; --ink-soft: 36 36 36; --stone: 82 82 82; --stone-light: 96 96 96; --line: 228 228 228; }
+.ambient img { opacity: 0.16; filter: blur(80px) saturate(1); }
+.title-xl, .title-l, .title-m, .page-wide h1, .page-wide h2 { font-weight: 600; letter-spacing: -0.02em; }
+[dir="rtl"] .title-xl, [dir="rtl"] .title-l, [dir="rtl"] .title-m, [dir="rtl"] .page-wide h1, [dir="rtl"] .page-wide h2 { letter-spacing: 0; }
+.ghost { font-weight: 800; letter-spacing: -0.03em; -webkit-text-stroke-color: rgb(20 20 20 / 0.16); }
+[dir="rtl"] .ghost { letter-spacing: 0; }
+.works li::before { font-family: 'DM Sans', sans-serif; font-weight: 700; }
+.prose-quiet { font-size: 1.0625rem; line-height: 1.75; color: rgb(var(--ink-soft)); }
+.wordmark { font-family: 'Signature', cursive; font-size: 2.6rem; line-height: 1.1; transform: rotate(-3deg); padding-inline: 0.25rem; white-space: nowrap; }
+[dir="rtl"] .wordmark { font-family: 'Signature FA', 'Vazirmatn', serif; font-size: 1.9rem; line-height: 2; transform: none; }
+@media (max-width: 640px) { .wordmark { font-size: 2.25rem; } [dir="rtl"] .wordmark { font-size: 1.7rem; } }
+.wordmark { height: 3.5rem; overflow: visible; }

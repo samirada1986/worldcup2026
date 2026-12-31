@@ -33,16 +33,13 @@ $isHome = $path === "/$l";
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f8f8f7">
+<meta name="theme-color" content="#fafafa">
 <title><?= e($title) ?></title>
 <?php if ($desc !== ''): ?><meta name="description" content="<?= e(mb_strimwidth($desc, 0, 300, '…')) ?>">
 <?php endif; ?>
 <?php if (!empty($meta['noindex'])): ?><meta name="robots" content="noindex">
 <?php endif; ?>
 <?php if ($canon !== null): ?><link rel="canonical" href="<?= e($url . $canon) ?>">
-<link rel="alternate" hreflang="en" href="<?= e($url . '/en' . $canonRest) ?>">
-<link rel="alternate" hreflang="fa" href="<?= e($url . '/fa' . $canonRest) ?>">
-<link rel="alternate" hreflang="x-default" href="<?= e($url . '/en' . $canonRest) ?>">
 <?php endif; ?>
 <meta property="og:title" content="<?= e($title) ?>">
 <?php if ($desc !== ''): ?><meta property="og:description" content="<?= e(mb_strimwidth($desc, 0, 300, '…')) ?>">
@@ -58,7 +55,7 @@ $isHome = $path === "/$l";
 <?php if ($l === 'fa'): ?>
 <link rel="preload" href="<?= e(asset('assets/fonts/vazirmatn-arabic.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php else: ?>
-<link rel="preload" href="<?= e(asset('assets/fonts/instrument-serif-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(asset('assets/fonts/signature-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= e(asset('assets/fonts/dm-sans-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('assets/site.css')) ?>?v=<?= e(ASSET_VERSION) ?>">
@@ -73,6 +70,17 @@ $isHome = $path === "/$l";
 <script defer src="<?= e(asset('assets/site.js')) ?>?v=<?= e(ASSET_VERSION) ?>"></script>
 </head>
 <body class="<?= $l === 'fa' ? 'font-fa' : 'font-sans' ?>">
+<?php
+// The light of the page comes from the work itself: a washed, blurred copy of the series on view.
+$lit = featured_project();
+foreach (projects() as $x) {
+    if (str_ends_with($path, '/works/' . $x['slug'])) {
+        $lit = $x;
+    }
+}
+if ($lit && ($c = cover($lit))): ?>
+<div class="ambient" aria-hidden="true"><img src="<?= e(asset($c['sm'] ?? $c['src'])) ?>" alt=""></div>
+<?php endif; ?>
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-paper focus:px-4 focus:py-2 focus:text-ui"><?= e($d['skip']) ?></a>
 
 <header data-header data-scrolled="false" class="site-head">
@@ -83,7 +91,6 @@ $isHome = $path === "/$l";
         <a href="<?= e(href($h)) ?>"<?= $on ? ' aria-current="' . ($path === $h ? 'page' : 'true') . '"' : '' ?>><?= e($label) ?></a>
       <?php endforeach; ?>
     </nav>
-    <a href="<?= e(href("/$other$rest")) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" data-locale="<?= $other ?>" class="site-lang"><?= $other === 'fa' ? 'فارسی' : 'EN' ?></a>
   </div>
   <?php if ($info): ?>
     <nav class="page-wide sub-nav" aria-label="<?= e($d['nav']['info']) ?>">

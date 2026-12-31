@@ -20,6 +20,8 @@ const ROOT      = __DIR__ . '/..';
 const DATA_DIR  = ROOT . '/data';
 const SEED_DIR  = ROOT . '/seed';
 const LOCALES   = ['en', 'fa'];
+/** Languages visitors can see. The artist wants English only; Persian texts stay in data for later. */
+const SITE_LOCALES = ['en'];
 
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Asia/Tehran');

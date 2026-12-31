@@ -67,17 +67,17 @@ function dispatch(): void
         return;
     }
     if ($path === '/') {
-        $cookie = (string)($_COOKIE['locale'] ?? '');
-        $l = in_array($cookie, LOCALES, true) ? $cookie
-            : (str_starts_with(strtolower((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')), 'fa') ? 'fa' : 'en');
-        header('Location: ' . href("/$l"), true, 302);
-        header('Vary: Cookie, Accept-Language');
+        header('Location: ' . href('/en'), true, 302);
         return;
     }
 
     $parts = explode('/', trim($path, '/'));
     $l = $parts[0];
-    if (!in_array($l, LOCALES, true)) {
+    if ($l === 'fa') { // old Persian links land on the same page in English
+        header('Location: ' . href('/en' . substr($path, 3)), true, 301);
+        return;
+    }
+    if (!in_array($l, SITE_LOCALES, true)) {
         not_found('en');
         return;
     }
@@ -191,14 +191,8 @@ function sitemap(): void
     $u = site_url();
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
-    foreach (LOCALES as $l) {
-        foreach ($paths as $p) {
-            echo '<url><loc>' . e("$u/$l$p") . '</loc>';
-            foreach (LOCALES as $x) {
-                echo '<xhtml:link rel="alternate" hreflang="' . $x . '" href="' . e("$u/$x$p") . '"/>';
-            }
-            echo '<priority>' . ($p === '' ? '1.0' : '0.7') . "</priority></url>\n";
-        }
+    foreach ($paths as $p) {
+        echo '<url><loc>' . e("$u/en$p") . '</loc><priority>' . ($p === '' ? '1.0' : '0.7') . "</priority></url>\n";
     }
     echo '</urlset>';
 }
