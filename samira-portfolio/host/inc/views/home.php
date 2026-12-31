@@ -22,11 +22,21 @@ $ig = instagram_handle();
     </a>
   <?php endif; ?>
 
-  <p class="home-who">
-    <span><?= e(t($s['name'] ?? null, $l)) ?> · <?= e(t($s['role'] ?? null, $l)) ?> · <?= e(t($s['location'] ?? null, $l)) ?></span>
-    <a href="<?= e(href("/$l/about")) ?>" class="action link-quiet"><?= e($d['home']['bio']) ?></a>
-    <?php if ($ig !== ''): ?><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="action-quiet link-quiet"><?= e($d['contact']['instagram']) ?></a><?php endif; ?>
-  </p>
+  <?php $bio = tl($s['bio_short'] ?? null, $l) ?: array_slice(tl($s['biography'] ?? null, $l), 0, 2); $portrait = $s['portrait'] ?? null; ?>
+  <section class="home-about" aria-labelledby="home-about">
+    <?php if (!empty($portrait['src'])): ?>
+      <div class="home-portrait"><?= img($portrait, t($portrait['alt'] ?? null, $l), '(max-width: 640px) 60vw, 18rem') ?></div>
+    <?php endif; ?>
+    <div class="home-about-text">
+      <h2 id="home-about" class="title-l"><?= e(t($s['name'] ?? null, $l)) ?></h2>
+      <p class="caption"><?= e(t($s['role'] ?? null, $l)) ?> · <?= e(t($s['location'] ?? null, $l)) ?></p>
+      <div class="prose-quiet"><?php foreach ($bio as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+      <p class="home-who">
+        <a href="<?= e(href("/$l/about")) ?>" class="action link-quiet"><?= e($d['home']['bio']) ?></a>
+        <?php if ($ig !== ''): ?><a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer" class="action-quiet link-quiet"><?= e($d['contact']['instagram']) ?></a><?php endif; ?>
+      </p>
+    </div>
+  </section>
 
   <?php if ($rest): ?>
     <ul class="home-more">

@@ -95,7 +95,7 @@ function dispatch(): void
             return;
         case 'works':
             if ($slug === '') {
-                render($l, 'works', ['projects' => projects()], ['title' => dict($l)['works']['title'], 'canonical' => "/$l/works"]);
+                render($l, 'works', ['projects' => projects()], ['title' => dict($l)['works']['title'], 'description' => t(site_data()['works_intro'] ?? null, $l), 'canonical' => "/$l/works"]);
                 return;
             }
             $p = project($slug);
@@ -122,7 +122,7 @@ function dispatch(): void
             if ($slug !== '') {
                 break;
             }
-            render($l, 'cv', [], ['title' => dict($l)['cv']['title'], 'canonical' => "/$l/cv"]);
+            render($l, 'cv', [], ['title' => dict($l)['cv']['title'], 'description' => dict($l)['cv']['title'] . ' — ' . t(site_data()['name'] ?? null, $l) . ', ' . t(site_data()['role'] ?? null, $l), 'canonical' => "/$l/cv"]);
             return;
         case 'contact':
             if ($slug !== '') {
@@ -137,7 +137,7 @@ function dispatch(): void
             }
             $sent = (string)($_GET['sent'] ?? '');
             render($l, 'contact', ['status' => in_array($sent, ['ok', 'error', 'busy'], true) ? $sent : null],
-                ['title' => dict($l)['contact']['title'], 'canonical' => "/$l/contact", 'noindex' => $sent !== '']);
+                ['title' => dict($l)['contact']['title'], 'description' => dict($l)['contact']['title'] . ' — ' . t(site_data()['name'] ?? null, $l) . ', ' . t(site_data()['location'] ?? null, $l), 'canonical' => "/$l/contact", 'noindex' => $sent !== '']);
             return;
         case 'journal':
             if (!texts($l)) {
@@ -190,9 +190,17 @@ function sitemap(): void
     }
     $u = site_url();
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+    $pictures = [];
+    foreach (projects() as $p) {
+        $pictures['/works/' . $p['slug']] = array_column(array_values(stills($p['images'])), 'src');
+    }
     foreach ($paths as $p) {
-        echo '<url><loc>' . e("$u/en$p") . '</loc><priority>' . ($p === '' ? '1.0' : '0.7') . "</priority></url>\n";
+        echo '<url><loc>' . e("$u/en$p") . '</loc><priority>' . ($p === '' ? '1.0' : '0.7') . '</priority>';
+        foreach ($pictures[$p] ?? [] as $src) {
+            echo '<image:image><image:loc>' . e("$u/$src") . '</image:loc></image:image>';
+        }
+        echo "</url>\n";
     }
     echo '</urlset>';
 }

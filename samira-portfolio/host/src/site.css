@@ -500,3 +500,14 @@ article details, .page-wide section.max-w-reading, .page-wide div.max-w-reading.
 [dir="rtl"] .wordmark { font-family: 'Signature FA', 'Vazirmatn', serif; font-size: 1.9rem; line-height: 2; transform: none; }
 @media (max-width: 640px) { .wordmark { font-size: 2.25rem; } [dir="rtl"] .wordmark { font-size: 1.7rem; } }
 .wordmark { height: 3.5rem; overflow: visible; }
+
+/* Justified reading text, hyphenated so word gaps stay even */
+.prose-quiet, .prose-quiet p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+/* The artist, directly under the opening work */
+.home-about { display: grid; gap: 1.5rem; margin-top: var(--section); padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid var(--glass-edge); border-radius: var(--radius); background: var(--glass); box-shadow: var(--depth);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.home-portrait { max-width: 18rem; }
+.home-portrait img { display: block; width: 100%; height: auto; border-radius: 0.8rem; }
+.home-about-text { display: grid; gap: 0.75rem; align-content: start; max-width: 40rem; }
+.home-about .home-who { margin-top: 0.5rem; }
+@media (min-width: 800px) { .home-about { grid-template-columns: auto minmax(0, 40rem); column-gap: 3rem; justify-content: center; } .home-portrait { width: 18rem; } }
